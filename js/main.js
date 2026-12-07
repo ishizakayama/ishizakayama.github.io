@@ -108,6 +108,7 @@ const FORM_ENDPOINT = "https://formspree.io/f/mvkaklld";
     const childWrap = document.getElementById("f-child-wrap");
     const childInput = document.getElementById("f-child");
     const syncChild = () => {
+      if (!childWrap) return; // 求人ページにはこの欄がない
       const v = (form.querySelector("input[name='種類']:checked") || {}).value;
       const hide = v === "採用について" || v === "その他";
       childWrap.hidden = hide;
