@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>こども性暴力防止法 職員研修｜いしざかやまこどもえん</title>
+<link rel="icon" href="../icon-48.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a1a);--ink:light-dark(#1f2a2e,#e6efee);--sub:light-dark(#4a5559,#a9b8b7);--line:light-dark(#d5e3e1,#294240);--tint:light-dark(#eef7f6,#152827);--pri:light-dark(#12706b,#4fc1b8);--on:light-dark(#ffffff,#08201f);--warn:light-dark(#a8480f,#f2a06a);--wtint:light-dark(#fdf1e7,#2b1d14);--ok:light-dark(#1d6b3a,#7fd39c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Noto Sans JP',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Zen Maru Gothic','Noto Sans JP',sans-serif;line-height:1.3;text-wrap:balance;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+a{color:var(--pri)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--pri);color:var(--on);padding:24px 0 20px}
+.top small{display:block;font-size:13px;opacity:.9}
+.top h1{font-size:clamp(24px,5vw,34px);margin:6px 0 4px}
+.top p{margin:0;font-size:15px;opacity:.95}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;font-size:14px}
+.count{display:inline-flex;gap:8px;align-items:baseline;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 14px}
+.count b{font-size:20px}
+.who{display:flex;gap:10px;align-items:center}
+.who button{background:transparent;border:1px solid rgba(255,255,255,.7);color:var(--on);border-radius:8px;padding:4px 10px;cursor:pointer;min-height:36px}
+
+.steps{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.steps .wrap{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-top:10px;padding-bottom:10px}
+.steps a{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:var(--ink);font-size:15px;font-weight:500}
+.steps a .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--pri);font-weight:700;font-size:14px}
+.steps a[aria-current=page]{border-color:var(--pri);background:var(--pri);color:var(--on)}
+.steps a[aria-current=page] .n{background:var(--on);color:var(--pri)}
+.steps a.done .n{background:var(--ok);color:#fff}
+
+main{padding:26px 0 60px}
+.view{display:none}.view.on{display:block}
+.view h2{font-size:clamp(22px,4.4vw,28px);margin-bottom:14px}
+.lead{color:var(--sub);margin:0 0 18px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px;background:var(--bg)}
+.card h3{font-size:18px;margin-bottom:4px}
+.card p{margin:0}
+.tint{background:var(--tint);border-color:transparent}
+.warn{background:var(--wtint);border-color:transparent}
+.warn h3{color:var(--warn)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+ul.tidy{margin:6px 0 0;padding-left:1.2em}ul.tidy li{margin:2px 0}
+.next{display:flex;justify-content:flex-end;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:12px;border:0;background:var(--pri);color:var(--on);font-weight:700;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.src{font-size:13px;color:var(--sub);margin-top:18px}
+label.f{display:block;font-weight:500;margin:14px 0 6px}
+input[type=text],input[type=password],input[type=date],select{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+.msg{font-size:14px;margin:10px 0 0;min-height:1.5em}
+.msg.err{color:var(--warn)}.msg.ok{color:var(--ok)}
+.sync{font-size:13px;color:var(--sub);text-align:right;margin:0 0 8px;min-height:1.4em}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <small>社会福祉法人南部保育園 いしざかやまこどもえん｜職員用</small>
+    <h1>こども性暴力防止法 職員研修</h1>
+    <p>動画を見て、確認テストに答えたら修了です。上から順に進めてください。</p>
+    <div class="bar">
+      <span class="count" id="count">施行日 2026年12月25日（金）</span>
+      <span class="who" id="who" hidden><span id="whoName"></span><button type="button" id="logout">ログアウト</button></span>
+    </div>
+  </div>
+</header>
+
+<!-- ログイン -->
+<style>
+.login{max-width:460px;margin:32px auto 60px}
+.login .card{padding:22px}
+</style>
+<section class="wrap login" id="login" hidden>
+  <form class="card" id="loginForm" novalidate>
+    <h2 style="font-size:22px;margin-bottom:6px">ログイン</h2>
+    <p class="lead" style="margin-bottom:4px">園から伝えられたパスワードを入れてください。</p>
+    <label class="f" for="lpw">パスワード</label>
+    <input type="password" id="lpw" autocomplete="current-password" required>
+    <p class="msg err" id="loginMsg" aria-live="polite"></p>
+    <button class="btn" type="submit" id="loginBtn" style="width:100%;margin-top:6px">ログイン</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+<nav class="steps" aria-label="研修のステップ">
+  <div class="wrap" id="tabs">
+    <a href="#overview" data-v="overview"><span class="n">1</span>制度の概要</a>
+    <a href="#videos" data-v="videos"><span class="n">2</span>動画を見る</a>
+    <a href="#record" data-v="record"><span class="n">3</span>視聴の記録</a>
+    <a href="#quiz" data-v="quiz"><span class="n">4</span>確認テスト</a>
+    <a href="#rules" data-v="rules"><span class="n">5</span>運用のきまり</a>
+  </div>
+</nav>
+
+<main class="wrap">
+<p class="sync" id="sync" aria-live="polite"></p>
+
+<section class="view" id="v-overview" aria-labelledby="h-ov">
+  <h2 id="h-ov">制度の概要</h2>
+  <p class="lead">教育・保育の場で、こどもを性暴力から守るための法律です。認定こども園である当園も「義務事業者」として、次の取組が法律で義務になります。</p>
+  <div class="grid2">
+    <div class="card tint"><h3>性犯罪歴の確認（日本版DBS）</h3><p>こどもと接する業務に就く職員は、性犯罪歴の有無を国のシステム「こまもろうシステム」で確認します。マイナンバーカードが必要です。現職の職員は施行後3年以内に確認します。</p></div>
+    <div class="card tint"><h3>研修の受講</h3><p>対象の職員は研修の受講が義務です。現職の職員は原則として施行前（12月24日まで）、新しく入る職員は業務に就く前に受講します。</p></div>
+    <div class="card tint"><h3>「不適切な行為」の防止</h3><p>性暴力につながりかねない行為を園で「不適切な行為」として定め、就業規則に盛り込みます。こども・保護者にもお知らせします。</p></div>
+    <div class="card tint"><h3>相談・報告の体制</h3><p>疑いの段階でもすぐ報告するルールと、こどもが相談できる窓口を整えます。</p></div>
+  </div>
+  <div class="card warn"><h3>情報は厳重に管理</h3><p>確認で知った性犯罪歴の情報をみだりに他人に伝えると、刑事罰や損害賠償の対象になります。</p></div>
+  <div class="card"><h3>対象になる職員</h3><p>保育教諭・保育士は必ず対象です。調理・事務・送迎の運転手などは、こどもとの関わり方の実態で園が判断します。当園では、こどもと接する可能性のある職員は全員受講します。</p></div>
+  <div class="next"><a class="btn" href="#videos">次へ：動画を見る →</a></div>
+</section>
+
+<style>
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;margin-top:12px}
+.player>div,.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.watched{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.watched b{color:var(--pri);font-size:18px}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--pri);width:0}
+</style>
+<section class="view" id="v-videos" aria-labelledby="h-vd">
+  <h2 id="h-vd">動画を見る</h2>
+  <p class="lead">こども家庭庁の公式の研修動画です。<b>このページの中で再生してください。</b>再生した時間が自動で記録され、園の管理画面に表示されます。何回かに分けて見ても、続きから数えます。</p>
+  <div class="card warn" id="nameAsk"><h3>先に氏名を入れてください</h3><p>視聴時間を園に記録するため、<a href="#record">ステップ3「視聴の記録」</a>で氏名を入れてから再生してください。</p></div>
+  <div class="card tint">
+    <h3>標準動画（約90分）</h3>
+    <p>正職員など、継続して勤務する職員はこちらを見ます。いくつかの動画が続けて再生されます。最後まで見てください。</p>
+    <div class="player"><div id="pStd"></div></div>
+    <div class="watched"><span>あなたの視聴時間</span><span><b id="wStd">0</b> 分 ／ 約90分</span></div>
+    <div class="meter" aria-hidden="true"><i id="mStd"></i></div>
+  </div>
+  <div class="card">
+    <h3>要点動画（約17分）</h3>
+    <p>短期間・不定期の勤務で、標準動画をすぐに見るのが難しい人向けです。どちらを見るかは園長の指示に従ってください。</p>
+    <div class="player"><div id="pKey"></div></div>
+    <div class="watched"><span>あなたの視聴時間</span><span><b id="wKey">0</b> 分 ／ 約17分</span></div>
+    <div class="meter" aria-hidden="true"><i id="mKey"></i></div>
+  </div>
+  <div class="card">
+    <h3>研修資料・演習資料など</h3>
+    <p>動画の内容を補う資料は、こども家庭庁の教材ページにあります。<br><a href="https://www.cfa.go.jp/policies/child-safety/efforts/koseibouhou/jujisya" target="_blank" rel="noopener">こども家庭庁「従事者向け研修教材」</a></p>
+    <p style="margin-top:8px;font-size:14px;color:var(--sub)">※ YouTubeのアプリなど、このページの外で見た時間は記録されません。</p>
+  </div>
+  <div class="next"><a class="btn" href="#record">次へ：視聴の記録 →</a></div>
+</section>
+
+<style>
+.chk{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:3px;accent-color:var(--pri);flex:none}
+.flow{counter-reset:s;list-style:none;padding:0;margin:0 0 18px}
+.flow li{counter-increment:s;position:relative;padding:8px 0 8px 44px}
+.flow li::before{content:counter(s);position:absolute;left:0;top:6px;width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--pri);font-weight:700;display:grid;place-items:center;font-size:14px}
+</style>
+<section class="view" id="v-record" aria-labelledby="h-rc">
+  <h2 id="h-rc">視聴の記録</h2>
+  <p class="lead">次の流れで進めます。入力した内容は自動で園に記録されます。</p>
+  <ol class="flow">
+    <li>動画を最後まで見る（ステップ2）</li>
+    <li>このページで氏名・職種・視聴日を入力し、チェックを入れる</li>
+    <li>確認テストに全問正解する（ステップ4）</li>
+  </ol>
+  <form id="rec" class="card" novalidate>
+    <label class="f" for="nm">氏名（フルネーム）</label>
+    <input type="text" id="nm" autocomplete="name" placeholder="例：南部 花子">
+    <p style="margin:6px 0 0;font-size:14px;color:var(--sub)">記録は氏名ごとに残ります。毎回同じ書き方で入れてください。</p>
+    <label class="f" for="job">職種</label>
+    <select id="job">
+      <option value="">選んでください</option>
+      <option>保育教諭・保育士</option><option>調理</option><option>事務</option><option>送迎の運転手</option><option>その他</option>
+    </select>
+    <label class="f" for="kind">見た動画</label>
+    <select id="kind"><option>標準動画（約90分）</option><option>要点動画（約17分）</option></select>
+    <label class="f" for="dt">視聴を終えた日</label>
+    <input type="date" id="dt">
+    <label class="chk"><input type="checkbox" id="c1"><span>動画を最後まで視聴しました</span></label>
+    <label class="chk"><input type="checkbox" id="c2"><span>内容を理解し、園のルールを守ります</span></label>
+    <p class="msg ok" id="saved" aria-live="polite"></p>
+  </form>
+  <div class="next"><a class="btn" href="#quiz">次へ：確認テスト →</a></div>
+</section>
+
+<style>
+.q{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.q p.t{margin:0 0 12px;font-weight:500}
+.q .qn{color:var(--pri);font-weight:700;margin-right:6px}
+.ox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ox button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:700;cursor:pointer}
+.ox button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--on)}
+.fb{margin:10px 0 0;font-size:15px;display:none}
+.q.right{border-color:var(--ok)}.q.right .fb{display:block;color:var(--ok)}
+.q.wrong{border-color:var(--warn)}.q.wrong .fb{display:block;color:var(--warn)}
+.res{border-radius:14px;padding:16px 18px;margin:16px 0;display:none;font-weight:500}
+.res.on{display:block}
+.cert{border:2px solid var(--pri);border-radius:16px;padding:22px;margin-top:8px;display:none;background:var(--tint)}
+.cert.on{display:block}
+.cert h3{font-size:22px;margin-bottom:10px}
+.cert dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0}
+.cert dt{color:var(--sub)}.cert dd{margin:0;font-weight:500}
+.note{font-size:14px;color:var(--sub);margin:12px 0 0}
+</style>
+<section class="view" id="v-quiz" aria-labelledby="h-qz">
+  <h2 id="h-qz">確認テスト</h2>
+  <p class="lead">○か×で答えてください。全問正解で修了です。間違えても何度でもやり直せます。</p>
+  <div id="qs"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" id="grade" type="button">答え合わせ</button>
+    <button class="btn ghost" id="retry" type="button">やり直す</button>
+  </div>
+  <div class="res" id="res" role="status"></div>
+  <div class="cert" id="cert" aria-live="polite">
+    <h3>研修修了</h3>
+    <dl>
+      <dt>氏名</dt><dd id="cN"></dd>
+      <dt>職種</dt><dd id="cJ"></dd>
+      <dt>見た動画</dt><dd id="cK"></dd>
+      <dt>視聴日</dt><dd id="cD"></dd>
+      <dt>確認テスト</dt><dd id="cS"></dd>
+      <dt>修了日時</dt><dd id="cT"></dd>
+    </dl>
+  </div>
+  <p class="note" id="need"></p>
+</section>
+
+<section class="view" id="v-rules" aria-labelledby="h-ru">
+  <h2 id="h-ru">運用のきまり</h2>
+  <p class="lead">研修を受けたあとも、毎日の保育で次のことを守ります。</p>
+  <div class="card">
+    <h3>「不適切な行為」をしない</h3>
+    <ul class="tidy">
+      <li>こどもとSNSなどで私的なやりとりをしない</li>
+      <li>私物のスマホ等で、業務外の目的でこどもを撮影しない</li>
+      <li>こどもと二人きりで私的に会わない</li>
+      <li>必要のない身体への接触をしない</li>
+      <li>理由なく、特定のこどもばかり担当しようとしない</li>
+    </ul>
+    <p style="margin-top:8px;font-size:15px;color:var(--sub)">おむつ替え・着替えなど必要な介助は、園のルールに沿って行います。園の具体的な範囲は、職員と話し合って決め、就業規則に定めます。</p>
+  </div>
+  <div class="card warn">
+    <h3>疑いに気づいたら、すぐ報告</h3>
+    <p>「まさか」「様子を見よう」は禁物です。疑いの段階でも、その日のうちに報告します。ひとりで判断したり、事実を確かめようとしたりしません。こどもから打ち明けられたら、否定せずに受け止めて報告します。</p>
+    <p style="margin-top:8px"><b>報告先：園長 佐治 慶</b></p>
+  </div>
+  <div class="card">
+    <h3>性犯罪歴の確認の手続き</h3>
+    <p>園から案内があったら、「こまもろうシステム」でご本人の手続き（戸籍情報の提出など）を行います。マイナンバーカードを用意しておいてください。現職の職員は施行後3年以内に確認します。新しく入る職員は、原則として業務に就く前に確認します。</p>
+  </div>
+  <div class="card">
+    <h3>情報を守る</h3>
+    <p>確認の結果など、知り得た情報を他人に話したり、同僚の結果を詮索したりしません。</p>
+  </div>
+  <div class="card tint">
+    <h3>園（管理者）が行うこと</h3>
+    <ul class="tidy">
+      <li>受講管理表（氏名・職種・受講方法・完了日）と年間研修計画を作り、保管する</li>
+      <li>12月24日までに未受講者を確認し、個別にフォローする</li>
+      <li>新しく採用した職員には、業務に就く前に受講させる</li>
+      <li>職員会議での事例の振り返りなど、定期的に学び直す機会をつくる</li>
+      <li>こども・保護者に「不適切な行為」と相談窓口を知らせる</li>
+      <li>施行後は年1回、国へ取組状況を報告する</li>
+    </ul>
+  </div>
+  <p class="src">参考：こども家庭庁「こども性暴力防止法施行に向けた義務事業者用準備ガイド」Ver.1.2、「こども性暴力防止法に関する研修の手引き」、従事者向け研修教材</p>
+</section>
+</main>
+</div>
+
+<script src="config.js"></script>
+<script>
+{
+const API=(window.KENSHU_API||'').trim();
+const $=id=>document.getElementById(id);
+const STD_LIST='PLlQ7HtehdR3Lw0MnIF2kMrT-MrxcABcQr', KEY_VIDEO='tK5ZpsTwRs0';
+const Q=[
+ {t:'こども性暴力防止法は、2026年12月25日に施行される。',a:true,e:'○ 正解。施行日は2026年12月25日です。'},
+ {t:'盗撮は、この法律でいう「こどもへの性暴力」に含まれない。',a:false,e:'× 盗撮も含まれます。'},
+ {t:'保育教諭・保育士は、研修を受けなくてもよい。',a:false,e:'× こどもと接する職員は研修の受講が義務です。'},
+ {t:'私物のスマホで、業務外の目的でこどもの写真を撮るのは「不適切な行為」にあたる。',a:true,e:'○ 正解。不適切な行為の代表的な例です。'},
+ {t:'性暴力の疑いに気づいても、はっきりするまでは様子を見て、報告しなくてよい。',a:false,e:'× 疑いの段階で、すぐに報告します。'},
+ {t:'確認で知った同僚の性犯罪歴の情報を、ほかの人に話すと罰せられることがある。',a:true,e:'○ 正解。刑事罰や損害賠償の対象になります。'}
+];
+
+// ---- 保存（端末内）----
+const blank=()=>({nm:'',job:'',kind:'標準動画（約90分）',dt:'',c1:false,c2:false,stdSec:0,keySec:0,ans:{},best:0,passed:''});
+let pw='', st=blank();
+const LS='kseibou-kenshu-v3';
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const loadLocal=()=>{try{const s=localStorage.getItem(LS);return s?JSON.parse(s):null}catch(e){return null}};
+const session=(v)=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem('kseibou-session')||'null');if(v===null)sessionStorage.removeItem('kseibou-session');else sessionStorage.setItem('kseibou-session',JSON.stringify(v))}catch(e){return null}};
+
+// ---- 通信 ----
+const call=async body=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json()};
+const recBody=extra=>Object.assign({nm:st.nm,job:st.job,kind:st.kind,c1:!!st.c1,dt:st.dt,stdSec:Math.round(st.stdSec),keySec:Math.round(st.keySec)},extra||{});
+let saving=false, pending=null;
+const push=async extra=>{
+  if(!API||!st.nm)return;
+  if(saving){pending=Object.assign(pending||{},extra||{});return}
+  saving=true;$('sync').textContent='記録中…';
+  try{const j=await call({action:'save',pw,rec:recBody(extra)});
+    if(j.ok){$('sync').textContent='園に記録しました（'+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'）';if(j.rec&&j.rec.passed&&!st.passed){st.passed=j.rec.passed;saveLocal();cert();marks()}}
+    else $('sync').textContent='記録できませんでした。もう一度ログインしてください。';
+  }catch(e){$('sync').textContent='通信できませんでした。電波のよい所で開き直すと、続きから記録します。'}
+  saving=false;if(pending){const p=pending;pending=null;push(p)}};
+let tSave=0;const pushSoon=()=>{clearTimeout(tSave);tSave=setTimeout(()=>push(),1200)};
+
+// ---- 施行までの日数 ----
+{const now=new Date();const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());const d=Math.round((new Date(2026,11,25)-t0)/864e5);
+ $('count').innerHTML=d>0?'施行日 2026年12月25日（金）まで あと <b>'+d+'</b> 日':'2026年12月25日（金）施行';}
+
+// ---- ログイン（パスワードのみ）----
+const whoUI=()=>{$('whoName').textContent=st.nm?st.nm+' さん':'ログイン中';$('nameAsk').hidden=!!st.nm};
+const enter=()=>{$('login').hidden=true;$('app').hidden=false;$('who').hidden=false;whoUI();fill();show();loadYT();if(st.nm)pull()};
+// 氏名が入ったら、園の記録と合わせる（別の端末で見た分も引き継ぐ）
+const pull=async()=>{if(!API||!st.nm)return;
+  try{const j=await call({action:'get',pw,name:st.nm});
+    if(!j.ok){if(j.error==='password'){session(null);location.reload()}return}
+    if(j.rec){const r=j.rec;st.job=st.job||r.job;st.kind=r.kind||st.kind;st.dt=st.dt||r.dt;st.c1=st.c1||r.c1;
+      st.stdSec=Math.max(st.stdSec,r.stdMin*60);st.keySec=Math.max(st.keySec,r.keyMin*60);st.best=Math.max(st.best||0,r.best);if(r.passed)st.passed=r.passed;
+      saveLocal();fill();marks()}
+    push();
+  }catch(e){}};
+$('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();
+  const p=$('lpw').value;
+  if(!API){$('loginMsg').textContent='準備中です。園長にお問い合わせください（記録の保存先が未設定です）。';return}
+  if(!p){$('loginMsg').textContent='パスワードを入れてください。';return}
+  $('loginBtn').disabled=true;$('loginMsg').textContent='確認しています…';
+  try{const j=await call({action:'login',pw:p});
+    if(!j.ok){$('loginMsg').textContent=j.error==='password'?'パスワードが違います。':'ログインできませんでした。';$('loginBtn').disabled=false;return}
+    pw=p;st=Object.assign(blank(),loadLocal()||{});
+    session({pw});$('loginMsg').textContent='';$('loginBtn').disabled=false;enter();
+  }catch(e){$('loginMsg').textContent='通信できませんでした。時間をおいてもう一度お試しください。';$('loginBtn').disabled=false}
+});
+$('logout').addEventListener('click',async()=>{try{await push()}catch(e){}session(null);try{localStorage.removeItem(LS)}catch(e){}location.hash='';location.reload()});
+
+// ---- 表示切り替え ----
+const views=['overview','videos','record','quiz','rules'];
+const show=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'overview';
+ for(const x of views)$('v-'+x).classList.toggle('on',x===v);
+ for(const a of document.querySelectorAll('#tabs a')){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ window.scrollTo(0,0);marks();};
+window.addEventListener('hashchange',()=>{if(!$('app').hidden)show()});
+
+// ---- 視聴の記録 ----
+const recOk=()=>st.nm&&st.job&&st.dt&&st.c1&&st.c2;
+const recMsg=()=>{$('saved').textContent=recOk()?'記録しました。確認テストに進んでください。':''};
+const fill=()=>{$('nm').value=st.nm||'';for(const id of ['job','kind','dt'])$(id).value=st[id]||$(id).value;for(const id of ['c1','c2'])$(id).checked=!!st[id];paint();recMsg();cert();watchUI()};
+$('nm').addEventListener('input',()=>{recMsg();cert()});
+$('nm').addEventListener('change',()=>{const v=$('nm').value.trim().slice(0,40);if(v===st.nm)return;
+  if(st.nm&&v!==st.nm){st.stdSec=0;st.keySec=0;st.best=0;st.passed='';st.ans={};st.c1=false;st.c2=false;$('c1').checked=false;$('c2').checked=false;watchUI();paint()}
+  st.nm=v;saveLocal();whoUI();recMsg();marks();cert();pull()});
+for(const id of ['job','kind','dt'])$(id).addEventListener('input',()=>{st[id]=$(id).value;saveLocal();recMsg();marks();cert();pushSoon()});
+for(const id of ['c1','c2'])$(id).addEventListener('change',()=>{st[id]=$(id).checked;saveLocal();recMsg();marks();cert();pushSoon()});
+
+// ---- 動画（YouTube）と視聴時間 ----
+let pStd=null,pKey=null,ytLoaded=false,dirty=false,lastPush=Date.now();
+const loadYT=()=>{if(ytLoaded)return;ytLoaded=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.body.appendChild(s)};
+window.onYouTubeIframeAPIReady=()=>{
+  const pv={rel:0,playsinline:1,modestbranding:1};
+  pStd=new YT.Player('pStd',{width:'100%',height:'100%',playerVars:Object.assign({listType:'playlist',list:STD_LIST},pv),events:{onStateChange:onState}});
+  pKey=new YT.Player('pKey',{width:'100%',height:'100%',videoId:KEY_VIDEO,playerVars:pv,events:{onStateChange:onState}});
+};
+function onState(e){if(e.data===0||e.data===2){if(dirty){dirty=false;lastPush=Date.now();push()}}}
+const playing=p=>{try{return p&&p.getPlayerState&&p.getPlayerState()===1}catch(e){return false}};
+const watchUI=()=>{const s=Math.floor(st.stdSec/60),k=Math.floor(st.keySec/60);$('wStd').textContent=s;$('wKey').textContent=k;
+  $('mStd').style.width=Math.min(100,st.stdSec/5400*100)+'%';$('mKey').style.width=Math.min(100,st.keySec/1020*100)+'%'};
+setInterval(()=>{let on=false;if(playing(pStd)){st.stdSec+=1;on=true}if(playing(pKey)){st.keySec+=1;on=true}
+  if(on){dirty=true;watchUI();if(st.stdSec%10===0||st.keySec%10===0)saveLocal()}
+  if(dirty&&Date.now()-lastPush>60000){dirty=false;lastPush=Date.now();push()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty&&API&&st.nm){dirty=false;saveLocal();
+  try{navigator.sendBeacon(API,new Blob([JSON.stringify({action:'save',pw,rec:recBody()})],{type:'text/plain;charset=utf-8'}))}catch(e){}}});
+
+// ---- 確認テスト ----
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><p class="t"><span class="qn">Q${i+1}</span>${esc(q.t)}</p><div class="ox" role="group" aria-label="Q${i+1}の答え"><button type="button" data-i="${i}" data-v="1" aria-pressed="false">○</button><button type="button" data-i="${i}" data-v="0" aria-pressed="false">×</button></div><p class="fb">${esc(q.e)}</p></div>`).join('');
+const paint=()=>{for(const b of document.querySelectorAll('.ox button')){const v=st.ans[b.dataset.i];b.setAttribute('aria-pressed',String(v!==undefined&&String(v?1:0)===b.dataset.v))}};
+$('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;st.ans[b.dataset.i]=b.dataset.v==='1';$('q'+b.dataset.i).classList.remove('right','wrong');saveLocal();paint()});
+$('grade').addEventListener('click',()=>{let n=0,all=true;Q.forEach((q,i)=>{const el=$('q'+i);el.classList.remove('right','wrong');const v=st.ans[i];if(v===undefined){all=false;return}if(v===q.a){n++;el.classList.add('right')}else el.classList.add('wrong')});
+ const r=$('res');r.classList.add('on');
+ if(!all){r.style.background='var(--wtint)';r.textContent='まだ答えていない問題があります。';return}
+ st.best=Math.max(st.best||0,n);
+ if(n===Q.length){r.style.background='var(--tint)';r.textContent='全問正解です。おつかれさまでした。';if(!st.passed)st.passed=new Date().toISOString()}
+ else{r.style.background='var(--wtint)';r.textContent=Q.length+'問中'+n+'問正解。解説を読んで、もう一度答えてください。'}
+ saveLocal();cert();marks();push({score:n,total:Q.length})});
+$('retry').addEventListener('click',()=>{st.ans={};saveLocal();paint();for(const el of document.querySelectorAll('.q'))el.classList.remove('right','wrong');$('res').classList.remove('on')});
+
+// ---- 修了画面 ----
+const fmt=iso=>{const d=new Date(iso);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const fmtD=s=>{if(!s)return '';const[y,m,d]=s.split('-').map(Number);return y+'年'+m+'月'+d+'日'};
+const cert=()=>{const ok=!!st.passed&&recOk();$('cert').classList.toggle('on',ok);
+ $('need').textContent=st.passed&&!recOk()?'修了画面を出すには、ステップ3「視聴の記録」をすべて入力してください。':'';
+ if(!ok)return;$('cN').textContent=st.nm;$('cJ').textContent=st.job;$('cK').textContent=st.kind;$('cD').textContent=fmtD(st.dt);$('cS').textContent='全'+Q.length+'問正解';$('cT').textContent=fmt(st.passed)};
+
+const marks=()=>{const done={overview:true,videos:!!st.c1,record:!!recOk(),quiz:!!st.passed,rules:false};
+ for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('done',!!done[a.dataset.v]&&a.getAttribute('aria-current')!=='page')};
+
+// ---- 開始 ----
+const ses=session();
+if(ses&&ses.pw&&API){pw=ses.pw;st=Object.assign(blank(),loadLocal()||{});enter();
+}else{$('login').hidden=false;if(!API)$('loginMsg').textContent='準備中です。園長にお問い合わせください（記録の保存先が未設定です）。'}
+}
+</script>
+</body>
+</html>

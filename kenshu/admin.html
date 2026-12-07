@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>研修の受講状況（管理者）｜いしざかやまこどもえん</title>
+<link rel="icon" href="../icon-48.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a1a);--ink:light-dark(#1f2a2e,#e6efee);--sub:light-dark(#4a5559,#a9b8b7);--line:light-dark(#d5e3e1,#294240);--tint:light-dark(#eef7f6,#152827);--pri:light-dark(#12706b,#4fc1b8);--on:light-dark(#ffffff,#08201f);--warn:light-dark(#a8480f,#f2a06a);--wtint:light-dark(#fdf1e7,#2b1d14);--ok:light-dark(#1d6b3a,#7fd39c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans JP',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Zen Maru Gothic','Noto Sans JP',sans-serif;line-height:1.3;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+[hidden]{display:none!important}
+.top{background:var(--pri);color:var(--on);padding:22px 0 18px}
+.top small{font-size:13px;opacity:.9}
+.top h1{font-size:clamp(22px,4vw,30px);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:var(--pri);color:var(--on);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+input[type=password],input[type=search],select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:20px}
+.msg{font-size:14px;min-height:1.5em;margin:8px 0 0}.err{color:var(--warn)}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 16px}
+.sum div{background:var(--tint);border-radius:12px;padding:12px 14px}
+.sum span{display:block;font-size:13px;color:var(--sub)}
+.sum b{font-size:clamp(24px,4vw,32px);font-family:'Zen Maru Gothic',sans-serif}
+.sum .w{background:var(--wtint)}.sum .w b{color:var(--warn)}
+@media(max-width:600px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tools input{flex:1 1 200px}
+.scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:880px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--tint);font-weight:700;position:sticky;top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.tag.ok{background:var(--tint);color:var(--ok)}.tag.ng{background:var(--wtint);color:var(--warn)}
+.low{color:var(--warn);font-weight:700}
+.note{font-size:13px;color:var(--sub);margin-top:12px}
+.empty{padding:28px;text-align:center;color:var(--sub)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <small>社会福祉法人南部保育園 いしざかやまこどもえん｜管理者用</small>
+  <h1>こども性暴力防止法 研修の受講状況</h1>
+</div></header>
+
+<main class="wrap" style="padding-bottom:60px">
+  <section id="login" style="max-width:420px;margin:32px auto">
+    <form class="card" id="lf" novalidate>
+      <h2 style="font-size:20px;margin-bottom:8px">管理者ログイン</h2>
+      <label for="apw" style="display:block;font-weight:500;margin:10px 0 6px">管理者パスワード</label>
+      <input type="password" id="apw" autocomplete="current-password" style="width:100%">
+      <p class="msg err" id="lm" aria-live="polite"></p>
+      <button class="btn" type="submit" id="lb" style="width:100%">ログイン</button>
+    </form>
+  </section>
+
+  <section id="dash" hidden>
+    <div class="sum">
+      <div><span>記録のある職員</span><b id="sAll">0</b> 人</div>
+      <div><span>修了</span><b id="sOk">0</b> 人</div>
+      <div class="w"><span>未修了</span><b id="sNg">0</b> 人</div>
+      <div><span>施行日まで</span><b id="sDays">-</b> 日</div>
+    </div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="氏名で絞り込み" aria-label="氏名で絞り込み">
+      <select id="f" aria-label="表示する職員"><option value="all">すべて</option><option value="ng">未修了のみ</option><option value="ok">修了のみ</option></select>
+      <button class="btn ghost" type="button" id="reload">最新にする</button>
+      <button class="btn ghost" type="button" id="csv">表をコピー</button>
+      <button class="btn ghost" type="button" id="out">ログアウト</button>
+    </div>
+    <p class="msg" id="dm" aria-live="polite"></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>氏名</th><th>職種</th><th>見た動画</th><th>標準動画 視聴</th><th>要点動画 視聴</th><th>視聴チェック</th><th>視聴日</th><th>テスト最高点</th><th>回数</th><th>修了</th><th>最終更新</th></tr></thead>
+        <tbody id="tb"><tr><td colspan="11" class="empty">読み込み中…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note">視聴時間は、研修ページの中で動画を再生した時間です（標準動画は約90分、要点動画は約17分）。8割に届かないものは<span class="low">色付き</span>で表示します。修了は「視聴チェック済み」かつ「確認テスト全問正解」です。元の記録はGoogleスプレッドシートの「受講記録」シートにあり、そこで修正・削除できます。</p>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+{
+const API=(window.KENSHU_API||'').trim();
+const $=id=>document.getElementById(id);
+let pw='',rows=[];
+const ss=(v)=>{try{if(v===undefined)return sessionStorage.getItem('kseibou-admin')||'';if(v===null)sessionStorage.removeItem('kseibou-admin');else sessionStorage.setItem('kseibou-admin',v)}catch(e){return ''}};
+const call=async b=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});return r.json()};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return '';return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const fmtD=s=>{if(!s)return '';const p=String(s).split('-').map(Number);return p.length===3?p[1]+'/'+p[2]:esc(s)};
+const done=r=>!!r.passed&&r.c1;
+{const now=new Date();const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());const d=Math.round((new Date(2026,11,25)-t0)/864e5);$('sDays').textContent=d>0?d:'0'}
+
+const load=async()=>{$('dm').textContent='読み込み中…';
+  try{const j=await call({action:'list',pw});
+    if(!j.ok){ss(null);$('dash').hidden=true;$('login').hidden=false;$('lm').textContent='パスワードが違います。';$('dm').textContent='';return false}
+    rows=(j.rows||[]).sort((a,b)=>Number(done(a))-Number(done(b))||String(a.nm).localeCompare(String(b.nm),'ja'));
+    $('dm').textContent='最終読み込み '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});render();return true;
+  }catch(e){$('dm').textContent='読み込めませんでした。通信を確認して「最新にする」を押してください。';return false}};
+
+const render=()=>{const q=$('q').value.replace(/[\s　]/g,''),f=$('f').value;
+  const ok=rows.filter(done).length;$('sAll').textContent=rows.length;$('sOk').textContent=ok;$('sNg').textContent=rows.length-ok;
+  const list=rows.filter(r=>(!q||String(r.nm).replace(/[\s　]/g,'').includes(q))&&(f==='all'||(f==='ok')===done(r)));
+  if(!list.length){$('tb').innerHTML='<tr><td colspan="11" class="empty">'+(rows.length?'該当する職員はいません。':'まだ記録がありません。職員がログインすると、ここに表示されます。')+'</td></tr>';return}
+  $('tb').innerHTML=list.map(r=>{const std=Number(r.stdMin)||0,key=Number(r.keyMin)||0;
+    const isKey=String(r.kind).startsWith('要点');
+    const lowS=!isKey&&std<72,lowK=isKey&&key<14;
+    const score=r.total?(r.best+' / '+r.total):'—';
+    return '<tr><td>'+esc(r.nm)+'</td><td>'+esc(r.job)+'</td><td>'+esc(String(r.kind).replace(/（.*）/,''))+'</td>'+
+      '<td class="n'+(lowS?' low':'')+'">'+std.toFixed(0)+' 分</td><td class="n'+(lowK?' low':'')+'">'+key.toFixed(0)+' 分</td>'+
+      '<td>'+(r.c1?'済':'—')+'</td><td>'+fmtD(r.dt)+'</td><td class="n">'+esc(score)+'</td><td class="n">'+esc(r.tries||0)+'</td>'+
+      '<td>'+(done(r)?'<span class="tag ok">修了</span>':'<span class="tag ng">未修了</span>')+'</td><td>'+esc(fmt(r.updated))+'</td></tr>'}).join('')};
+
+$('lf').addEventListener('submit',async ev=>{ev.preventDefault();
+  if(!API){$('lm').textContent='記録の保存先が未設定です（config.js）。';return}
+  pw=$('apw').value;if(!pw){$('lm').textContent='パスワードを入れてください。';return}
+  $('lb').disabled=true;$('lm').textContent='';$('login').hidden=true;$('dash').hidden=false;
+  if(await load())ss(pw);$('lb').disabled=false});
+$('q').addEventListener('input',render);$('f').addEventListener('change',render);
+$('reload').addEventListener('click',load);
+$('out').addEventListener('click',()=>{ss(null);location.reload()});
+$('csv').addEventListener('click',async()=>{const h=['氏名','職種','見た動画','標準動画 視聴(分)','要点動画 視聴(分)','視聴チェック','視聴日','テスト最高点','問題数','回数','修了','合格日時','最終更新'];
+  const t=[h.join('\t')].concat(rows.map(r=>[r.nm,r.job,r.kind,r.stdMin,r.keyMin,r.c1?'済':'',r.dt,r.best,r.total,r.tries,done(r)?'修了':'未修了',fmt(r.passed),fmt(r.updated)].map(v=>String(v==null?'':v).replace(/[\t\n]/g,' ')).join('\t'))).join('\n');
+  try{await navigator.clipboard.writeText(t);$('dm').textContent='表をコピーしました。Excelやスプレッドシートに貼り付けられます。'}catch(e){$('dm').textContent='コピーできませんでした。'}});
+
+const saved=ss();
+if(saved&&API){pw=saved;$('login').hidden=true;$('dash').hidden=false;load()}
+else if(!API)$('lm').textContent='記録の保存先が未設定です（config.js）。';
+}
+</script>
+</body>
+</html>
