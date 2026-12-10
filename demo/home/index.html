@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -204,19 +203,11 @@
 
   <!-- 今日のまとめ（ウィジェット） -->
   <section class="widgets">
-    <article class="widget">
+    <article class="widget" id="attWidget" style="cursor:pointer" onclick="location.href='../daily/'">
       <div class="w-head"><img src="../icons/svg/attendance-children.svg" alt="">今日の登園状況</div>
-      <div class="big">82<small> / 95名</small></div>
-      <div class="bar">
-        <i style="width:86%;background:var(--green)"></i>
-        <i style="width:5%;background:var(--orange)"></i>
-        <i style="width:9%;background:#C7C7CC"></i>
-      </div>
-      <div class="legend">
-        <span style="--c:var(--green)">登園 82</span>
-        <span style="--c:var(--orange)">欠席 5</span>
-        <span style="--c:#C7C7CC">未登園 8</span>
-      </div>
+      <div class="big" id="attBig">—</div>
+      <div class="bar" id="attBar"></div>
+      <div class="legend" id="attLegend"></div>
     </article>
 
     <article class="widget">
@@ -246,7 +237,7 @@
   <!-- メニュー（アプリアイコン） -->
   <h2 class="section-title">メニュー</h2>
   <nav class="apps">
-    <a class="app" href="#daily-board"><div class="ic"><img src="../icons/svg/daily-board.svg" alt=""></div><span>デイリー<wbr>ボード</span></a>
+    <a class="app" href="../daily/"><div class="ic"><img src="../icons/svg/daily-board.svg" alt=""></div><span>デイリー<wbr>ボード</span></a>
     <a class="app" href="../messages/"><div class="ic"><img src="../icons/svg/parent-messages.svg" alt=""><span class="badge" id="msgBadge">4</span></div><span>保護者からの<wbr>連絡</span></a>
     <a class="app" href="../broadcast/"><div class="ic"><img src="../icons/svg/broadcast.svg" alt=""></div><span>お知らせ<wbr>一斉配信</span></a>
     <a class="app" href="#attendance"><div class="ic"><img src="../icons/svg/attendance-children.svg" alt=""><span class="badge">8</span></div><span>登校園管理</span></a>
@@ -268,6 +259,16 @@
 <script src="../children/store.js"></script>
 <script src="../messages/store.js"></script>
 <script src="../menu/store.js"></script>
+<script src="../daily/store.js"></script>
+<script>
+  // 今日の登園状況：デイリーボードの出席簿から表示
+  (function () {
+    const c = attSummary(todayISO(), "all"), pct = n => (c.total ? (n / c.total) * 100 : 0);
+    document.getElementById("attBig").innerHTML = `${c.came}<small> / ${c.total}名</small>`;
+    document.getElementById("attBar").innerHTML = `<i style="width:${pct(c.came)}%;background:var(--green)"></i><i style="width:${pct(c.absent)}%;background:var(--orange)"></i><i style="width:${pct(c.none)}%;background:#C7C7CC"></i>`;
+    document.getElementById("attLegend").innerHTML = `<span style="--c:var(--green)">登園 ${c.came}</span><span style="--c:var(--orange)">欠席 ${c.absent}</span><span style="--c:#C7C7CC">未登園 ${c.none}</span>`;
+  })();
+</script>
 <script>
   // 記録と計画：承認待ちの件数
   (function () {
