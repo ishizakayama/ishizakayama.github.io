@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /kenshu/
+Disallow: /demo/
 Sitemap: https://www.agui-nanbuhoikuen.com/sitemap.xml

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>設定 | こども園アプリ</title>
+<style>
+  :root { --text: #1C1C1E; --sub: #6E6E73; --line: rgba(60,60,67,.12); --fill: rgba(118,118,128,.12); --bg: #F2F2F7;
+          --red: #FF3B30; --green: #34C759; --orange: #FF9500; --blue: #0A84FF; --top: 58px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+         color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .topbar { position: sticky; top: 0; z-index: 10; height: calc(var(--top) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+    display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.82);
+    backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); border-bottom: 1px solid var(--line); }
+  .back { display: flex; align-items: center; gap: 2px; color: var(--blue); text-decoration: none; font-size: 16px; padding: 6px 4px; }
+  .back svg { width: 12px; height: 20px; }
+  .title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+  .title img { width: 30px; height: 30px; }
+  .spacer { flex: 1; }
+  .btn { border: 0; border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 600; background: var(--fill); color: var(--text); white-space: nowrap; }
+  .btn.primary { background: var(--blue); color: #fff; }
+  .btn.primary:disabled { background: #B9D7FF; cursor: default; }
+  .btn.danger { background: var(--red); color: #fff; }
+  .btn.small { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+  .btn:active:not(:disabled) { opacity: .7; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 22px calc(20px + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+  h1 { font-size: 28px; margin: 4px 4px 20px; }
+  h2 { font-size: 13px; color: var(--sub); font-weight: 700; margin: 26px 16px 8px; letter-spacing: .03em; }
+  .group { background: #fff; border-radius: 16px; overflow: hidden; }
+  .group-head { padding: 14px 16px 6px; display: flex; align-items: baseline; gap: 10px; }
+  .group-head b { font-size: 16px; }
+  .group-head span { font-size: 12.5px; color: var(--sub); }
+  .slot { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .slot:first-of-type { border-top: 0; }
+  .slot input[type=time] { height: 42px; border-radius: 10px; border: 1.5px solid transparent; background: var(--fill); padding: 0 10px;
+    font: inherit; font-size: 16px; color: var(--text); outline: none; width: 120px; -webkit-appearance: none; }
+  .slot input:focus { border-color: var(--blue); background: #fff; }
+  .slot.err input { border-color: var(--red); background: #FFF5F5; }
+  .slot .tilde { color: var(--sub); }
+  .slot .len { font-size: 13px; color: var(--sub); min-width: 4.5em; }
+  .slot .use { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #E3EEFF; color: #0060DF; }
+  .slot .use.zero { background: var(--fill); color: var(--sub); }
+  .slot .del { margin-left: auto; border: 0; background: none; color: var(--red); font-size: 14px; padding: 6px 8px; border-radius: 8px; }
+  .slot .msg { flex-basis: 100%; font-size: 12.5px; color: #D70015; font-weight: 600; }
+  .group-foot { padding: 10px 16px 14px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
+  .add { color: var(--blue); }
+  .empty { padding: 14px 16px; color: var(--sub); font-size: 14px; }
+  .note { margin: 8px 16px 0; font-size: 12.5px; color: var(--sub); line-height: 1.6; }
+  .future .row { display: flex; align-items: center; padding: 13px 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--sub); }
+  .future .row:first-child { border-top: 0; }
+  .future .row span { margin-left: auto; font-size: 12px; }
+  .meal { min-height: 56px; }
+  .meal-name { font-size: 16px; min-width: 7em; }
+  .meal .switch { margin-left: auto; }
+  .seg2 { display: inline-flex; padding: 2px; border-radius: 9px; background: rgba(118,118,128,.14); }
+  .seg2 button { border: 0; background: none; padding: 5px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
+  .seg2 button.on { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .switch { position: relative; width: 51px; height: 31px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switch span { position: absolute; inset: 0; border-radius: 16px; background: rgba(120,120,128,.24); transition: .2s; cursor: pointer; }
+  .switch span::after { content: ""; position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: .2s; }
+  .switch input:checked + span { background: var(--green); }
+  .switch input:checked + span::after { transform: translateX(20px); }
+  .savebar { position: sticky; bottom: 0; margin-top: 24px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+    display: flex; gap: 10px; align-items: center; background: linear-gradient(transparent, var(--bg) 30%); }
+  .savebar .status { font-size: 13px; color: var(--sub); }
+  .savebar .btn { padding: 11px 20px; font-size: 15px; }
+
+  .dialog-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.35); display: grid; place-items: center; padding: 20px; }
+  .dialog { width: min(400px, 100%); background: #fff; border-radius: 18px; padding: 22px 20px 18px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .dialog h3 { margin: 0 0 8px; font-size: 17px; }
+  .dialog p { margin: 6px 0; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .dialog .btns { display: flex; gap: 8px; margin-top: 16px; }
+  .dialog .btns .btn { flex: 1; padding: 11px; }
+  .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0;
+    background: rgba(28,28,30,.92); color: #fff; padding: 10px 18px; border-radius: 12px; font-size: 14px; transition: .25s; pointer-events: none; z-index: 70; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 24px; }
+    .slot { gap: 8px; }
+    .slot input[type=time] { width: 104px; }
+    .slot .len { display: none; }
+    .savebar .status { display: none; }
+    .savebar .btn { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="back" href="../home/"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>ホーム</a>
+  <div class="title"><img src="../icons/svg/settings.svg" alt=""><span>設定</span></div>
+</header>
+
+<main>
+  <h1>設定</h1>
+
+  <h2>保育時間帯</h2>
+  <section class="group" id="earlyGroup"></section>
+  <p class="note">ここで登録した時間帯が、園児台帳の「早朝保育」で選べるようになります。</p>
+
+  <section class="group" id="extendedGroup" style="margin-top:16px"></section>
+  <p class="note">ここで登録した時間帯が、園児台帳の「延長保育」で選べるようになります。<br>例：16:00〜17:00、16:00〜18:00、16:00〜19:00 のように、利用のパターンごとに登録してください。</p>
+
+  <h2 id="menu">行事・献立</h2>
+  <section class="group" id="menuGroup"></section>
+  <p class="note">オンにした食事が、行事・献立の画面で献立を入力・配信できるようになります。<br>「乳児と幼児で分ける」にすると、乳児（0〜2歳児）と幼児（3〜5歳児）で別々の献立を入力できます。</p>
+
+  <h2>その他の設定</h2>
+  <section class="group future">
+    <div class="row">園の基本情報<span>今後追加</span></div>
+    <div class="row">クラスと担任<span>今後追加</span></div>
+    <div class="row">職員アカウント<span>今後追加</span></div>
+    <div class="row">通知<span>今後追加</span></div>
+  </section>
+
+  <div class="savebar">
+    <button class="btn" id="resetBtn">初期設定に戻す</button>
+    <span class="spacer"></span>
+    <span class="status" id="saveStatus"></span>
+    <button class="btn primary" id="saveBtn" disabled>保存</button>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="../shared/settings.js"></script>
+<script src="../children/store.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const GROUPS = {
+  early:    { key: "earlySlots",    title: "早朝保育", field: "early",    el: "#earlyGroup" },
+  extended: { key: "extendedSlots", title: "延長保育", field: "extended", el: "#extendedGroup" },
+};
+// 編集中の設定。_orig は元の時間帯（時刻を変えたとき、利用中の園児も新しい時間帯に移すため）
+const withOrig = s => ({ ...s, menu: JSON.parse(JSON.stringify(s.menu)), earlySlots: s.earlySlots.map(x => ({ ...x, _orig: slotKey(x) })), extendedSlots: s.extendedSlots.map(x => ({ ...x, _orig: slotKey(x) })) });
+const strip = s => ({ ...s, earlySlots: s.earlySlots.map(({ start, end }) => ({ start, end })), extendedSlots: s.extendedSlots.map(({ start, end }) => ({ start, end })) });
+const isDirty = () => JSON.stringify(strip(work)) !== JSON.stringify(strip(SETTINGS));
+let work = withOrig(SETTINGS);
+let errs = {};
+
+const minutes = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+function lenText(s) {
+  if (!s.start || !s.end || s.end <= s.start) return "";
+  const d = minutes(s.end) - minutes(s.start), h = Math.floor(d / 60), m = d % 60;
+  return `${h ? h + "時間" : ""}${m ? m + "分" : ""}`;
+}
+// その時間帯を使っている園児（卒園・退園は除く）
+const usersOf = (field, key) => KIDS.filter(k => !k.left && k[field] === key);
+let toastTimer;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200); }
+function dialog({ title, html = "", buttons }) {
+  const el = document.createElement("div");
+  el.className = "dialog-backdrop";
+  el.innerHTML = `<div class="dialog" role="alertdialog" aria-modal="true"><h3>${title}</h3>${html}<div class="btns">${buttons.map((b, i) => `<button class="btn ${b.cls || ""}" data-i="${i}">${b.label}</button>`).join("")}</div></div>`;
+  document.body.appendChild(el);
+  el.querySelectorAll("[data-i]").forEach(btn => btn.onclick = () => { el.remove(); buttons[btn.dataset.i].onClick?.(); });
+}
+
+function render() {
+  for (const [g, def] of Object.entries(GROUPS)) {
+    const list = work[def.key];
+    $(def.el).innerHTML = `
+      <div class="group-head"><b>${def.title}の時間帯</b><span>${list.length}件</span></div>
+      ${list.length ? list.map((s, i) => {
+        const n = s._orig ? usersOf(def.field, s._orig).length : 0, e = errs[`${g}.${i}`];
+        return `<div class="slot ${e ? "err" : ""}">
+          <input type="time" value="${s.start}" data-g="${g}" data-i="${i}" data-k="start" aria-label="開始時刻">
+          <span class="tilde">〜</span>
+          <input type="time" value="${s.end}" data-g="${g}" data-i="${i}" data-k="end" aria-label="終了時刻">
+          <span class="len">${lenText(s)}</span>
+          <span class="use ${n ? "" : "zero"}">利用 ${n}名</span>
+          <button class="del" data-del="${g}" data-i="${i}">削除</button>
+          ${e ? `<div class="msg">${e}</div>` : ""}
+        </div>`;
+      }).join("") : `<div class="empty">時間帯がありません（園児台帳では「利用なし」のみ選べます）</div>`}
+      <div class="group-foot"><button class="btn small add" data-add="${g}">＋ 時間帯を追加</button></div>`;
+  }
+  renderMenu();
+  const dirty = isDirty();
+  $("#saveBtn").disabled = !dirty;
+  $("#saveStatus").textContent = dirty ? "保存していない変更があります" : "";
+}
+
+/* 行事・献立の設定 */
+function renderMenu() {
+  const meals = work.menu.meals, on = MEALS.filter(m => meals[m.key].on).length;
+  $("#menuGroup").innerHTML = `
+    <div class="group-head"><b>配信する食事</b><span>${on}件</span></div>
+    ${MEALS.map(m => { const v = meals[m.key]; return `<div class="slot meal">
+      <span class="meal-name">${m.label}</span>
+      ${v.on ? `<div class="seg2"><button data-split="${m.key}" data-v="0" class="${v.split ? "" : "on"}">1種類</button><button data-split="${m.key}" data-v="1" class="${v.split ? "on" : ""}">乳児と幼児で分ける</button></div>` : `<span class="len">配信しない</span>`}
+      <label class="switch" aria-label="${m.label}を配信する"><input type="checkbox" data-meal="${m.key}" ${v.on ? "checked" : ""}><span></span></label>
+    </div>`; }).join("")}
+    ${errs.menu ? `<div class="slot err"><div class="msg">${errs.menu}</div></div>` : ""}`;
+}
+document.addEventListener("change", e => {
+  const k = e.target.dataset.meal;
+  if (!k) return;
+  work.menu.meals[k].on = e.target.checked;
+  delete errs.menu;
+  render();
+});
+
+function validate() {
+  const e = {};
+  for (const [g, def] of Object.entries(GROUPS)) {
+    const seen = new Set();
+    work[def.key].forEach((s, i) => {
+      if (!s.start || !s.end) e[`${g}.${i}`] = "開始と終了の時刻を入力してください";
+      else if (s.end <= s.start) e[`${g}.${i}`] = "終了は開始より後の時刻にしてください";
+      else if (seen.has(slotKey(s))) e[`${g}.${i}`] = "同じ時間帯がすでにあります";
+      seen.add(slotKey(s));
+    });
+  }
+  if (!MEALS.some(m => work.menu.meals[m.key].on)) e.menu = "配信する食事を1つ以上オンにしてください";
+  return e;
+}
+
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (!t.dataset.g) return;
+  work[GROUPS[t.dataset.g].key][t.dataset.i][t.dataset.k] = t.value;
+  delete errs[`${t.dataset.g}.${t.dataset.i}`];
+  const row = t.closest(".slot");
+  row.querySelector(".len").textContent = lenText(work[GROUPS[t.dataset.g].key][t.dataset.i]);
+  row.classList.remove("err"); row.querySelector(".msg")?.remove();
+  const dirty = isDirty();
+  $("#saveBtn").disabled = !dirty;
+  $("#saveStatus").textContent = dirty ? "保存していない変更があります" : "";
+});
+document.addEventListener("click", e => {
+  const sp = e.target.closest("[data-split]");
+  if (sp) { work.menu.meals[sp.dataset.split].split = sp.dataset.v === "1"; render(); return; }
+  const add = e.target.closest("[data-add]"), del = e.target.closest("[data-del]");
+  if (add) {
+    const list = work[GROUPS[add.dataset.add].key], last = list[list.length - 1];
+    list.push(add.dataset.add === "early" ? { start: "07:00", end: "08:00" } : { start: last ? last.start : "16:00", end: last ? last.end : "18:00" });
+    render();
+    const inputs = document.querySelectorAll(`[data-g="${add.dataset.add}"][data-k="end"]`);
+    inputs[inputs.length - 1]?.focus();
+  }
+  if (del) {
+    const def = GROUPS[del.dataset.del], i = Number(del.dataset.i), s = work[def.key][i];
+    const n = s._orig ? usersOf(def.field, s._orig).length : 0;
+    const remove = () => { work[def.key].splice(i, 1); errs = {}; render(); };
+    if (!n) return remove();
+    dialog({
+      title: "この時間帯を削除しますか？",
+      html: `<p>${def.title} ${slotLabel(slotKey(s))} は ${n}名が利用中です。削除しても園児の登録は残り、台帳に「設定にない時間帯」と表示されます。</p>`,
+      buttons: [{ label: "キャンセル" }, { label: "削除する", cls: "danger", onClick: remove }],
+    });
+  }
+});
+
+$("#saveBtn").onclick = () => {
+  errs = validate();
+  if (Object.keys(errs).length) { render(); toast("入力内容を確認してください"); return; }
+  // 時刻を変えた時間帯は、利用中の園児の登録も新しい時間帯に移す
+  let moved = 0;
+  for (const def of Object.values(GROUPS)) {
+    for (const s of work[def.key]) {
+      if (!s._orig || s._orig === slotKey(s)) continue;
+      RECORDS.forEach(r => { if (r[def.field] === s._orig) { r[def.field] = slotKey(s); moved++; } });
+    }
+  }
+  if (moved) { persist(); rebuild(); }
+  SETTINGS = strip({ ...work, earlySlots: sortSlots(work.earlySlots), extendedSlots: sortSlots(work.extendedSlots) });
+  saveSettings(SETTINGS);
+  work = withOrig(SETTINGS);
+  render();
+  toast(moved ? `保存しました（${moved}名の登録を新しい時間帯に更新）` : "保存しました");
+};
+$("#resetBtn").onclick = () => dialog({
+  title: "初期設定に戻しますか？",
+  html: `<p>早朝保育 7:30〜8:00、延長保育 16:00〜17:00／16:00〜18:00／16:00〜19:00、行事・献立の食事は「昼食のみ・1種類」に戻ります。保存すると反映されます。</p>`,
+  buttons: [{ label: "キャンセル" }, { label: "戻す", cls: "primary", onClick: () => { work = { ...work, menu: JSON.parse(JSON.stringify(DEFAULT_SETTINGS.menu)), earlySlots: DEFAULT_SETTINGS.earlySlots.map(x => ({ ...x })), extendedSlots: DEFAULT_SETTINGS.extendedSlots.map(x => ({ ...x })) }; errs = {}; render(); } }],
+});
+addEventListener("beforeunload", e => { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+render();
+</script>
+</body>
+</html>
