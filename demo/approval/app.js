@@ -104,7 +104,7 @@ async function openView(x) {
       ${r.desc ? `<div class="body-text">${esc(r.desc)}</div>` : ""}</div><div class="card">${r.questions.map((q, i) => `<div class="qrow"><b>${i + 1}. ${esc(q.label)}</b><small>${Q_TYPES[q.type].label}${q.required ? "・必須" : ""}</small>${q.options.length ? `<div class="meta">${q.options.map(esc).join("　/　")}</div>` : ""}</div>`).join("")}</div>`;
   if (x.kind === "record") {
     const def = REC_DEFS[r.kind], v = r.values || {};
-    const rows = def.sections.flatMap(s => s.fields).filter(f => f.type !== "table" && v[f.k] != null && String(v[f.k]).trim() !== "" && !(Array.isArray(v[f.k]) && !v[f.k].length))
+    const rows = def.sections.flatMap(s => s.fields).filter(f => f && f.type !== "table" && v[f.k] != null && String(v[f.k]).trim() !== "" && !(Array.isArray(v[f.k]) && !v[f.k].length))
       .map(f => `<dt>${esc(f.label)}</dt><dd>${esc(Array.isArray(v[f.k]) ? v[f.k].join("、") : v[f.k])}</dd>`).join("");
     body = `<div class="card" style="margin-top:0"><div class="meta">${esc(def.title)}・作成 ${esc(r.by)}</div><div class="doc-t">${esc(x.title)}</div><dl class="kv">${rows || "<dd>（入力なし）</dd>"}</dl>
       <p class="note">表の部分などは「記録と計画で開く」から確かめられます。</p></div>`;

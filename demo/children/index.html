@@ -101,6 +101,16 @@
   .card.solo { margin-bottom: 0; }
   .card h3 { margin: 0; padding: 14px 16px 10px; font-size: 13px; color: var(--sub); font-weight: 700; display: flex; align-items: center; gap: 8px; }
   .card h3 .spacer { flex: 1; }
+  .fee-list { border-top: 1px solid var(--line); }
+  .fee-row { display: grid; grid-template-columns: 1fr 150px 130px; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .fee-name b { display: block; font-size: 14.5px; } .fee-name small { color: var(--sub); font-size: 12px; }
+  .fee-mode { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 13.5px; background: #fff; }
+  .fee-amt { display: flex; align-items: center; gap: 4px; font-size: 13.5px; }
+  .fee-amt input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; text-align: right; }
+  .fee-amt.dim { color: var(--sub); } .fee-amt.dim input { background: #F7F7F9; color: var(--sub); }
+  .fee-total { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px; font-size: 13.5px; color: var(--sub); }
+  .fee-total b { font-size: 20px; color: var(--text); }
+  @media (max-width: 700px) { .fee-row { grid-template-columns: 1fr 1fr; } .fee-name { grid-column: 1 / -1; } }
   .rows { margin: 0; }
   .row { display: flex; gap: 14px; padding: 11px 16px; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.5; }
   .row dt { flex: none; width: 7.5em; color: var(--sub); font-size: 13.5px; padding-top: 1px; }
@@ -406,7 +416,10 @@
 <script src="../shared/settings.js"></script>
 <script src="../shared/org.js?v=20261213"></script>
 <script src="store.js?v=20261213"></script>
-<script src="app.js"></script>
+<script src="../shared/me.js"></script>
+<script src="../shared/fees.js"></script>
+<script src="feestab.js"></script>
+<script src="app.js?v=2"></script>
 <script src="editor.js"></script>
 <script src="docs.js"></script>
 </body>

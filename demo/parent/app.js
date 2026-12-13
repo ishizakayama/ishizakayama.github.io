@@ -17,6 +17,7 @@ const ICON = {
   clip: `<path d="m15.5 7.5-6.8 6.8a1.8 1.8 0 0 0 2.5 2.5l7.2-7.2a3.4 3.4 0 0 0-4.8-4.8L6.4 12a5 5 0 0 0 7.1 7.1l5.3-5.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>`,
   check: `<path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
   chev: `<path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  yen: `<path d="M7 4l5 7 5-7M12 11v9M8 13.5h8M8 17h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
   bell: `<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
 };
 const svg = (name, size = 22) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}">${ICON[name]}</svg>`;
@@ -71,7 +72,7 @@ function render() {
   const [route, a1, a2] = (location.hash.slice(1) || "home").split("/");
   const k = kid();
   const page = PAGES[route] || PAGES.home;
-  const tab = TABS.find(t => t.id === route) ? route : ({ msg: "contact", morning: "contact", form: "contact", b: "news", survey: "news", docu: "day", cal: "home", me: "home" })[route] || "home";
+  const tab = TABS.find(t => t.id === route) ? route : ({ msg: "contact", morning: "contact", form: "contact", b: "news", survey: "news", docu: "day", cal: "home", me: "home", pay: "home", bill: "home" })[route] || "home";
   const out = page(k, a1, a2);
   $("#topIn").innerHTML = out.top;
   $("#kids").innerHTML = out.kids === false ? "" : kidsHTML(k);
@@ -126,6 +127,8 @@ PAGES.home = k => {
         ${closed ? "" : `<div class="kv"><div><span>登園</span><b>${a.in ? hmText(a.in) : "—"}</b></div><div><span>降園</span><b>${a.out ? hmText(a.out) : "—"}</b></div><div><span>朝の体温</span><b>${h?.temp ? esc(h.temp) + "℃" : "—"}</b></div></div>`}
       </div>
       ${cta ? `<div style="margin-top:10px">${cta}</div>` : ""}
+      ${(() => { const u = billsOfKid(k.id).filter(b => !b.inv.paid); if (!u.length) return ""; const tot = u.reduce((a, b) => a + b.total, 0);
+        return `<div style="margin-top:10px"><button class="cta pay" data-go="${u.length === 1 ? `bill/${u[0].ym}` : "pay"}">${icBox("yen", "#F5B82E", "#fff")}<div class="main"><div class="t">お支払いのお願い ${yen(tot)}</div><div class="s">${u.map(b => `${+b.ym.slice(5)}月分`).join("・")}・期限 ${dShort(u[0].mon.due)}</div></div>${chev}</button></div>`; })()}
       <div class="tiles" style="margin-top:10px">
         <button class="tile" data-go="contact">${icBox("send", "#FFE5E3", "#D70015")}欠席・遅刻</button>
         <button class="tile" data-go="morning">${icBox("thermo", "#DFF6E5", "#1E8E3E")}家庭での様子</button>
@@ -504,6 +507,65 @@ PAGES.cal = k => {
   };
 };
 
+/* ───────── お支払い（試作版：本物のお金は動かない） ───────── */
+PAGES.pay = k => {
+  const list = billsOfKid(k.id), un = list.filter(b => !b.inv.paid), done = list.filter(b => b.inv.paid);
+  const row = b => `<button class="row" data-go="bill/${b.ym}"><div class="main"><div class="t">${ymLabelB(b.ym)}分</div>
+    <div class="s">${b.inv.paid ? `${whenText(b.inv.paid.at)} 支払い済み・${esc(PAY_METHODS[b.inv.paid.method] || "")}` : `支払期限 ${dShort(b.mon.due)}${b.mon.due < todayISO() ? "（期限を過ぎています）" : ""}`}</div></div>
+    <b style="font-size:16px;${b.inv.paid ? "" : "color:#D70015"}">${yen(b.total)}</b>${chev}</button>`;
+  return {
+    kids: false,
+    top: `${back("home", "ホーム")}<span class="spacer"></span><b>お支払い</b><span class="spacer"></span><span style="width:60px"></span>`,
+    main: `<p class="note" style="margin:0 4px 10px">${esc(list[0]?.fam.map(x => x.mei).join("・") || "")}${list.length ? "の分を、まとめて請求しています。" : ""}</p>
+      <div class="sec-t">お支払いが必要なもの</div>
+      <div class="card">${un.map(row).join("") || `<div class="empty" style="padding:20px">お支払いが必要なものはありません</div>`}</div>
+      ${done.length ? `<div class="sec-t">支払い済み</div><div class="card">${done.map(row).join("")}</div>` : ""}
+      <p class="note">クレジットカード・QRコード決済で支払えます。口座振替を使いたいときは、園にご相談ください。</p>`,
+  };
+};
+let payMethod = "card";
+PAGES.bill = (k, ym) => {
+  const b = billsOfKid(k.id).find(x => x.ym === ym);
+  if (!b) return PAGES.pay(k);
+  const { inv, fam, mon } = b;
+  const lines = fam.map(x => {
+    const ls = inv.lines.filter(l => l.kid === x.id); if (!ls.length) return "";
+    return `<div class="sec-t">${esc(x.name)}（${esc(clsOf(x).name)}）</div><div class="card pad">${ls.map(l => `<div class="bl"><div>${esc(l.name)}${l.ext ? `<small>${l.ext.days}日・合計${l.ext.mins}分</small>` : ""}</div><b>${yen(l.amount)}</b></div>`).join("")}</div>`;
+  }).join("") + ((inv.adds || []).length ? `<div class="sec-t">そのほか</div><div class="card pad">${inv.adds.map(l => `<div class="bl"><div>${esc(l.name)}</div><b>${yen(l.amount)}</b></div>`).join("")}</div>` : "");
+  const m = (id, label, sub) => `<button class="method ${payMethod === id ? "on" : ""}" data-pm="${id}"><span class="rd"></span><div>${label}<small>${sub}</small></div></button>`;
+  return {
+    kids: false,
+    top: `${back("pay", "お支払い")}<span class="spacer"></span><b>${ymLabelB(ym)}分</b><span class="spacer"></span><span style="width:60px"></span>`,
+    main: `<div class="card pad"><div class="bill-total"><span>${inv.paid ? "お支払い済み" : "お支払い金額"}</span><b>${yen(b.total)}</b></div>
+        <div class="muted" style="font-size:13px;margin-top:4px">${inv.paid ? `${whenText(inv.paid.at)}・${esc(PAY_METHODS[inv.paid.method] || "")}` : `支払期限 ${dShort(mon.due)}`}</div></div>
+      ${lines}
+      ${inv.paid ? `<div class="foot"><button class="btn block" data-act="receipt" data-id="${ym}">領収書を見る</button></div>`
+        : `<div class="sec-t">支払い方法</div><div class="methods">${m("card", "クレジットカード", "Visa・Mastercard・JCB など")}${m("qr", "QRコード決済", "PayPay など")}</div>
+          <div class="foot"><button class="btn primary block" data-act="pay" data-id="${ym}">${yen(b.total)}を支払う</button></div>
+          <p class="note" style="text-align:center">試作版です。ボタンを押しても、本物のお金は動きません。</p>`}`,
+  };
+};
+function openReceipt(ym) {
+  const b = billsOfKid(kid().id).find(x => x.ym === ym); if (!b?.inv.paid) return;
+  const s = sheet("領収書", `<div class="receipt"><h2>領収書</h2>
+      <div>${esc(b.fam[0].guardians[0]?.name || "")} 様</div>
+      <div class="amt">${yen(b.total)}</div>
+      <div>但し　${ymLabelB(ym)}分 保育料等として（${esc(b.fam.map(x => x.name).join("・"))}）</div>
+      <div>上記の金額を、正に領収いたしました。</div>
+      <div style="margin-top:10px">受領日：${b.inv.paid.at.slice(0, 4)}年${+b.inv.paid.at.slice(5, 7)}月${+b.inv.paid.at.slice(8, 10)}日　支払い方法：${esc(PAY_METHODS[b.inv.paid.method] || "")}</div>
+      <div style="margin-top:14px;text-align:right">${esc(ORG.school.corp)}<br>${esc(ORG.school.name)}</div>
+      <div class="muted" style="font-size:11.5px;margin-top:10px">※ 試作版の見本です（架空の園）。</div></div>
+    <button class="btn primary block" data-print style="margin-top:12px">印刷・PDFで保存</button>`);
+  s.el.querySelector("[data-print]").onclick = () => { document.body.classList.add("print-rcpt"); addEventListener("afterprint", () => document.body.classList.remove("print-rcpt"), { once: true }); window.print(); };
+}
+function payNow(ym) {
+  const b = billsOfKid(kid().id).find(x => x.ym === ym); if (!b || b.inv.paid) return;
+  dialog({ title: `${yen(b.total)}を支払いますか？`, html: `${PAY_METHODS[payMethod]}で支払います。<br><br><span style="font-size:13px">本番では、ここから決済代行会社の画面に移ってカードやQRコードで支払います（園のアプリはカード番号を持ちません）。試作版のため、本物のお金は動かず、支払い済みとして記録だけします。</span>`, buttons: [
+    { label: "やめる" },
+    { label: "支払う（試作）", cls: "primary", onClick: () => { payBill(ym, famId(b.fam), payMethod, account().name); toast("お支払いが完了しました"); render(); } },
+  ] });
+}
+
 /* ───────── 設定（アカウント・通知） ───────── */
 PAGES.me = k => {
   const a = account();
@@ -520,6 +582,7 @@ PAGES.me = k => {
       <p class="note">iPhoneでは、Safariの共有ボタンから「ホーム画面に追加」したアプリで、通知を受け取れます。</p>
       <div class="sec-t">そのほか</div>
       <div class="card">
+        <button class="row" data-go="pay"><div class="main"><div class="t">お支払い</div><div class="s">園への請求・支払い・領収書</div></div>${chev}</button>
         <button class="row" data-act="howto"><div class="main"><div class="t">ホーム画面に追加する方法</div></div>${chev}</button>
         <div class="row"><div class="main"><div class="t">プライバシーポリシー</div><div class="s">本番の公開までに用意します</div></div></div>
         <div class="row"><div class="main"><div class="t muted">ログアウト</div><div class="s">試作版にはログインがありません</div></div></div>
@@ -581,11 +644,15 @@ document.addEventListener("click", e => {
   if (st && !st.disabled) { viewDate = addDays(viewDate, +st.dataset.step); if (viewDate > todayISO()) viewDate = todayISO(); render(); return; }
   const mo = e.target.closest("[data-month]");
   if (mo) { const [y, m] = calMonth.split("-").map(Number), d = new Date(y, m - 1 + +mo.dataset.month, 1); calMonth = isoOf(d).slice(0, 7); render(); return; }
+  const pm = e.target.closest("[data-pm]");
+  if (pm) { payMethod = pm.dataset.pm; render(); return; }
   const act = e.target.closest("[data-act]");
   if (!act) return;
   const id = act.dataset.id;
   switch (act.dataset.act) {
     case "sendMsg": sendMsg(); break;
+    case "pay": payNow(id); break;
+    case "receipt": openReceipt(id); break;
     case "sendMorning": sendMorning(); break;
     case "answer": answerSurvey(id); break;
     case "ack": { const b = BROADCASTS.find(x => x.id === id); (b.reads ||= {})[kid().id] = nowAt(); persistBroadcasts(); toast("確認したことを園に伝えました"); render(); break; }

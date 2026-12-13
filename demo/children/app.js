@@ -125,7 +125,7 @@ function closeDetail() { document.body.classList.remove("show-detail"); }
 function refreshAll() { renderStatus(); renderClassOptions(); renderList(); renderDetail(); }
 
 /* ───────── 右：詳細 ───────── */
-const TABS = [["basic", "基本情報"], ["docs", "個人帳票"], ["body", "身体測定"], ["dev", "発達記録"]];
+const TABS = [["basic", "基本情報"], ["fees", "請求単価"], ["docs", "個人帳票"], ["body", "身体測定"], ["dev", "発達記録"]];
 
 function renderDetail() {
   const k = K[state.sel];
@@ -165,7 +165,7 @@ function renderDetail() {
       <button class="linklike" onclick="confirmReset()">サンプルに戻す</button></p>
   </div>`;
   $("#detail").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; renderDetail(); });
-  ({ basic: tabBasic, docs: tabDocs, body: tabBody, dev: tabDev })[state.tab](k);
+  ({ basic: tabBasic, fees: tabFees, docs: tabDocs, body: tabBody, dev: tabDev })[state.tab](k);
 }
 function confirmReset() {
   dialog({
