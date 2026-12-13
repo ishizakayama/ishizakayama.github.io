@@ -114,7 +114,7 @@ function qSummary(s, q, i, resp) {
 }
 
 function exportCSV(s) {
-  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const q = csvCell;
   const head = s.anonymous ? ["回答番号"] : ["園児", "クラス", "回答者", "回答日時"];
   const rows = [head.concat(s.questions.map((x, i) => `${i + 1}. ${x.label}`))];
   surveyResponses(s).forEach((a, i) => rows.push((s.anonymous ? [i + 1] : [K[a.kid].name, C[K[a.kid].cls].name, a.by, a.at.replace("T", " ")]).concat(s.questions.map(x => valText(a.values?.[x.id])))));

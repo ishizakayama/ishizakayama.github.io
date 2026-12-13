@@ -128,7 +128,7 @@ function csvOut() {
     rows.push([s.id, s.name, s.role, ...cells, w, o, hm(m)]);
   }
   rows.push([], ["勤務パターン"], ...SP.patterns.map(p => [p.code, p.name, p.off ? "休み" : `${p.start}〜${p.end}（休憩${p.brk || 0}分）`]));
-  const csv = "﻿" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const csv = "﻿" + rows.map(r => r.map(csvCell).join(",")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
   a.download = `勤務表_${ym}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);

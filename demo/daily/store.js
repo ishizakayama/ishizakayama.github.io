@@ -12,7 +12,7 @@
    保存がない日は、サンプル（過去と今日）を作って表示する。編集したときに保存する。 */
 
 const DAILY_KEY = "kodomoen.daily.v1";
-const DAILY_STAFF = { name: "山田 花子", cls: "himawari" };
+const DAILY_STAFF = typeof ME !== "undefined" ? { name: ME.name, cls: meCls() || "himawari" } : { name: "山田 花子", cls: "himawari" }; // ログイン中の職員
 const ATT = {
   present: { label: "出席", short: "出席", cls: "green" },
   late:    { label: "遅刻", short: "遅刻", cls: "orange" },

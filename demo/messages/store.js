@@ -4,7 +4,7 @@
    いまはブラウザの localStorage に保存する試作版（保護者アプリができたらサーバーから受け取る）。 */
 
 // ログイン中の職員（ログイン機能ができるまでの仮）
-const STAFF = { name: "山田 花子", role: "ひまわり組 担任" };
+const STAFF = typeof ME !== "undefined" ? { name: ME.name, role: meRoleText() } : { name: "山田 花子", role: "ひまわり組 担任" }; // ログイン中の職員
 
 const MSG_TYPES = {
   absence:    { label: "欠席",       color: "#FF3B30", soft: "#FFE5E3", text: "#D70015" },

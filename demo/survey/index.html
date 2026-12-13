@@ -39,7 +39,7 @@
   .btn:active:not(:disabled) { opacity: .7; }
 
   .page { max-width: 1080px; margin: 0 auto; padding: 18px calc(24px + env(safe-area-inset-right)) 60px calc(24px + env(safe-area-inset-left)); }
-  .seg { display: inline-flex; padding: 3px; border-radius: 11px; background: rgba(118,118,128,.14); }
+  .seg { display: inline-flex; padding: 3px; border-radius: 11px; background: rgba(118,118,128,.14); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .seg button { border: 0; background: none; padding: 7px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
   .seg button.on { background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.1); }
   .seg small { font-size: 11px; font-weight: 700; color: var(--sub); }
@@ -159,10 +159,11 @@
 
 <script src="../shared/settings.js"></script>
 <script src="../shared/org.js?v=20261213"></script>
+<script src="../shared/me.js?v=2"></script>
 <script src="../children/store.js?v=20261213"></script>
-<script src="../shared/me.js"></script>
 <script src="../parent/store.js?v=3"></script>
 <script src="../shared/pageui.js"></script>
-<script src="app.js?v=3"></script>
+<script src="../shared/csv.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

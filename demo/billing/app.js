@@ -169,7 +169,7 @@ function csvOut() {
     const amts = inv.lines.map(l => l.amount).concat((inv.adds || []).map(l => l.amount));
     items.forEach((n, i) => rows.push([ui.ym, famId(f), famName(f), kidsText(f), n, amts[i], i ? "" : invTotal(inv), i ? "" : st, i ? "" : inv.paid?.at?.replace("T", " ") || "", i ? "" : PAY_METHODS[inv.paid?.method] || ""]));
   }
-  const csv = "﻿" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const csv = "﻿" + rows.map(r => r.map(csvCell).join(",")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `請求_${ui.ym}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast("CSVを保存しました");

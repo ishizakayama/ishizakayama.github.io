@@ -117,7 +117,7 @@ function csvOut() {
     rows.push(["日付", "曜日", "勤務", "出勤", "退勤", "休憩", "実働", "残業", "備考"]);
     monthOf(s.id, ui.ym).days.forEach(({ iso, w }) => rows.push([iso, WK[new Date(iso + "T00:00:00").getDay()], w.sh?.label || "", w.st.in, w.st.out, w.real != null ? durText(w.brk) : "", w.real != null ? durText(w.real) : "", w.over ? durText(w.over) : "", [w.late ? "遅れ" : "", w.early ? "早く退勤" : "", w.manual ? "手で修正" : ""].filter(Boolean).join(" ")]));
   }
-  const csv = "﻿" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const csv = "﻿" + rows.map(r => r.map(csvCell).join(",")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
   a.download = `勤務表_${ui.ym}${ui.staff ? "_" + TS[ui.staff].name.replace(/\s/g, "") : "_全員"}.csv`;

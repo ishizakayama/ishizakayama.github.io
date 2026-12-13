@@ -3,7 +3,7 @@
    ../shared/settings.js と ../children/store.js の後に読み込む。
    いまはブラウザの localStorage に保存する試作版（写真は縮小してから保存）。 */
 
-const MENU_STAFF = { name: "山田 花子", role: "ひまわり組 担任" };
+const MENU_STAFF = typeof ME !== "undefined" ? { name: ME.name, role: meRoleText() } : { name: "山田 花子", role: "ひまわり組 担任" }; // ログイン中の職員
 const MENU_KEY = "kodomoen.menu.v2";
 const PHOTO_KEY = "kodomoen.menuPhotos.v1";
 

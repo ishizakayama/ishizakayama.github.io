@@ -93,6 +93,9 @@ async function openDoc(id) {
   if (d.type === "sample") { body.innerHTML = `<p class="sample-note">見本の資料です（架空の園の内容）。そのまま印刷して使えます。</p><div class="paper">${(SAMPLES[d.sample] || (() => "<p>（内容がありません）</p>"))()}</div>`; return; }
   let blob = null; try { blob = await LibDB.get(d.id); } catch (e) {}
   if (!blob) { body.innerHTML = `<div class="vmsg">ファイルが見つかりません。<br>試作版のため、ファイルは追加した端末の中にだけ保存されています。</div>`; return; }
+  // 表示する形式をこちらで決める（中身がHTMLのファイルを、名前だけ変えて入れても、ページとして動かないように）
+  if (kind === "pdf") blob = new Blob([blob], { type: "application/pdf" });
+  else if (kind === "image" && !/^image\/(png|jpeg|gif|webp|svg\+xml|heic|avif)$/.test(blob.type)) blob = new Blob([blob], { type: "image/png" });
   viewerUrl = URL.createObjectURL(blob);
   if (kind === "pdf") body.innerHTML = `<iframe src="${viewerUrl}" title="${esc(d.title)}"></iframe>`;
   else if (kind === "image") body.innerHTML = `<img src="${viewerUrl}" alt="${esc(d.title)}">`;
