@@ -6,7 +6,7 @@
      photos: [{ id, cmt, sample? }], status: "draft"|"sent", sentAt, updatedAt, author, reads: { 園児ID: 日時 } } */
 
 const DOCU_KEY = "kodomoen.documentation.v1";
-const DOCU_STAFF = { name: "山田 花子", cls: "himawari" };
+const DOCU_STAFF = typeof ME !== "undefined" ? { name: ME.name, cls: meCls() || "himawari" } : { name: "山田 花子", cls: "himawari" }; // ログイン中の職員
 const DOCU_MAX_PHOTOS = 30;
 
 /* ── 写真の保存（IndexedDB） ── */
@@ -48,6 +48,9 @@ function seedDocus() {
   const t = todayISO(), back = n => { let d = addDays(t, -n); if (new Date(d + "T00:00:00").getDay() === 0) d = addDays(d, -1); return d; };
   const P = (kind, cmt) => ({ id: `S-${kind}-${Math.random().toString(36).slice(2, 7)}`, sample: kind, cmt });
   const list = [
+    { id: "D0006", date: t, target: { all: false, classes: ["usagi"] }, title: "ままごとコーナーでお店屋さん", status: "pending", author: "石井 なつみ", requestedAt: `${t}T11:40`,
+      body: "ままごとコーナーで、お店屋さんごっこが始まりました。\n「いらっしゃいませ」「これください」と、やりとりを楽しむ姿が見られました。\n友だちのまねをして、お皿にごちそうを並べる子もいました。",
+      photos: [P("lunch", "どうぞ、めしあがれ"), P("clay", "おだんごを作ったよ")] },
     { id: "D0005", date: t, target: { all: false, classes: ["himawari"] }, title: "縄跳びに挑戦！", status: "draft", author: "山田 花子",
       body: "今日は園庭で縄跳びをしました。\n前回は1回跳ぶのがやっとだった子も、今日は「見て見て！」と連続で跳ぶ姿を見せてくれました。",
       photos: [P("rope", "5回連続で跳べたよ！"), P("garden", "")] },
@@ -68,7 +71,7 @@ function seedDocus() {
     d.updatedAt = `${d.date}T16:30`;
     if (d.status === "sent") { d.sentAt = `${d.date}T17:05`; d.reads = sampleReads(d); } else d.reads = {};
   }
-  return { list, seq: 5 };
+  return { list, seq: 6 };
 }
 const docuRand = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
 function docuKids(d) { return KIDS.filter(k => k.status === "enrolled" && (d.target.all || d.target.classes.includes(k.cls))); }
@@ -77,6 +80,9 @@ function sampleReads(d) {
   for (const k of docuKids(d)) if (docuRand(d.id + k.id) < 0.85) r[k.id] = `${d.date}T${String(17 + Math.floor(docuRand(k.id + d.id) * 5)).padStart(2, "0")}:${String(Math.floor(docuRand(d.id + k.id + "m") * 60)).padStart(2, "0")}`;
   return r;
 }
+/* 承認：承認待ち（pending）を配信する・差し戻す */
+function approveDocu(d, by) { d.status = "sent"; d.sentAt = nowAt(); d.reads = {}; d.approvedBy = by; d.approvedAt = nowAt(); delete d.returnNote; persistDocu(); }
+function returnDocu(d, note, by) { d.status = "draft"; d.returnNote = note; d.returnedBy = by; d.updatedAt = nowAt(); persistDocu(); }
 let DOCU = (() => { try { const s = JSON.parse(localStorage.getItem(DOCU_KEY) || "null"); if (s?.list) return s; } catch (e) {} return seedDocus(); })();
 function persistDocu() { try { localStorage.setItem(DOCU_KEY, JSON.stringify(DOCU)); return true; } catch (e) { return false; } }
 async function resetDocu() { localStorage.removeItem(DOCU_KEY); try { await PhotoDB.clear(); } catch (e) {} DOCU = seedDocus(); }

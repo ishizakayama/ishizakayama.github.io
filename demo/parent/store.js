@@ -103,6 +103,10 @@ function seedSurveys() {
     { id: "Q0005", title: "生活発表会の衣装について", status: "draft", anonymous: false, author: "山田 花子", createdAt: pAt(0, "10:20"), deadline: addDays(todayISO(), 14),
       desc: "生活発表会の衣装づくりに使う材料について教えてください。", target: { all: false, classes: ["himawari"] },
       questions: [{ id: "a", type: "single", label: "白いTシャツを用意できますか", options: ["用意できる", "用意できない"], required: true }] },
+    { id: "Q0006", title: "おもちゃの持ち寄りについて", status: "pending", anonymous: false, author: "石井 なつみ", createdAt: pAt(0, "08:50"), requestedAt: pAt(0, "09:00"), deadline: addDays(todayISO(), 7),
+      desc: "うさぎ組で、ご家庭で使わなくなったおもちゃを集めて「おもちゃ交換会」をします。", target: { all: false, classes: ["usagi"] },
+      questions: [{ id: "a", type: "single", label: "おもちゃを持ってきていただけますか", options: ["持ってこられる", "持ってこられない"], required: true },
+        { id: "b", type: "text", label: "持ってこられるおもちゃ（例：ぬいぐるみ、絵本）", options: [], required: false }] },
     { id: "Q0001", title: "個人面談の希望日", status: "closed", anonymous: false, author: "山田 花子", createdAt: pAt(-21, "15:00"), sentAt: pAt(-20, "16:00"), deadline: addDays(todayISO(), -10),
       desc: "1月の個人面談の希望日を選んでください。", target: { all: false, classes: ["himawari"] },
       questions: [{ id: "a", type: "multi", label: "希望日（いくつでも）", options: ["1月12日（火）", "1月13日（水）", "1月14日（木）"], required: true }] },
@@ -111,7 +115,7 @@ function seedSurveys() {
   const r = (a, b) => { let h = 2166136261; for (const ch of a + b) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
   for (const s of list) {
     s.answers = {}; s.answered = {}; s.responses = [];
-    if (s.status === "draft") continue;
+    if (s.status === "draft" || s.status === "pending") continue;
     for (const k of surveyKids(s)) {
       if (k.id === "K0001" && s.status === "open") continue; // 見本の家庭は未回答にしておく
       const x = r(s.id, k.id);
@@ -138,14 +142,17 @@ function persistSurveys() { try { localStorage.setItem(SURVEY_KEY, JSON.stringif
 function resetSurveys() { try { localStorage.removeItem(SURVEY_KEY); } catch (e) {} SURVEYS = seedSurveys(); }
 /* 受付中か（期限を過ぎたものは締め切り扱い） */
 const surveyOpen = s => s.status === "open" && s.deadline >= todayISO();
-const surveyState = s => (s.status === "draft" ? "draft" : surveyOpen(s) ? "open" : "closed");
+const surveyState = s => (s.status === "draft" ? "draft" : s.status === "pending" ? "pending" : surveyOpen(s) ? "open" : "closed");
+/* 承認：承認待ち（pending）を配信する・差し戻す */
+function approveSurvey(s, by) { s.status = "open"; s.sentAt = nowAt(); s.approvedBy = by; s.approvedAt = nowAt(); delete s.returnNote; persistSurveys(); }
+function returnSurvey(s, note, by) { s.status = "draft"; s.returnNote = note; s.returnedBy = by; persistSurveys(); }
 /* この園児が回答済みか（匿名でも、回答済みかどうかだけは記録する） */
 const surveyAnswered = (s, kid) => (s.anonymous ? s.answered?.[kid] : s.answers?.[kid]?.at) || "";
 /* 集計用の回答の一覧。匿名のときは園児を結びつけない */
 const surveyResponses = s => (s.anonymous ? (s.responses || []).map(r => ({ kid: null, by: "", at: "", values: r.values }))
   : Object.entries(s.answers || {}).filter(([id]) => K[id]).map(([kid, a]) => ({ kid, ...a })));
 /* 保護者に見せるアンケート（下書きは見せない） */
-const surveyFor = kid => SURVEYS.filter(s => s.status !== "draft" && K[kid] && (s.target.all || s.target.classes.includes(K[kid].cls)));
+const surveyFor = kid => SURVEYS.filter(s => s.status !== "draft" && s.status !== "pending" && K[kid] && (s.target.all || s.target.classes.includes(K[kid].cls)));
 /* 回答を保存する（匿名のときは、回答済みの印と中身を別々に） */
 function saveSurveyAnswer(s, kid, by, values) {
   if (s.anonymous) { (s.answered ||= {})[kid] = todayISO(); (s.responses ||= []).splice(Math.floor(Math.random() * ((s.responses.length || 0) + 1)), 0, { values }); }

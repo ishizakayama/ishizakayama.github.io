@@ -6,7 +6,7 @@
    いまはブラウザの localStorage に保存する試作版。 */
 
 const REC_KEY = "kodomoen.records.v1";
-const REC_STAFF = { name: "山田 花子", role: "ひまわり組 担任", cls: "himawari" };
+const REC_STAFF = typeof ME !== "undefined" ? { name: ME.name, role: meRoleText(), cls: meCls() || "himawari" } : { name: "山田 花子", role: "ひまわり組 担任", cls: "himawari" }; // ログイン中の職員
 const REC_STATUS = { draft: "下書き", submitted: "承認待ち", approved: "承認済み" };
 
 const recNow = () => { const d = new Date(); return `${isoOf(d)}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };

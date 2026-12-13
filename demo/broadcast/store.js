@@ -3,7 +3,7 @@
    ../shared/settings.js と ../children/store.js の後に読み込む。
    いまはブラウザの localStorage に保存する試作版。既読は保護者アプリができるまで仮の値で表示する。 */
 
-const BC_STAFF = { name: "山田 花子", role: "ひまわり組 担任" };
+const BC_STAFF = typeof ME !== "undefined" ? { name: ME.name, role: meRoleText() } : { name: "山田 花子", role: "ひまわり組 担任" }; // ログイン中の職員
 
 const CATS = {
   info:    { label: "お知らせ", color: "#0A84FF", soft: "#E3EEFF", text: "#0060DF" },
@@ -67,6 +67,8 @@ function seedBroadcasts() {
       body: "1月の生活発表会に向けて、劇の練習が始まりました。\nご家庭でも、お子さまの話を聞いてあげてください。\n\n衣装の準備については、後日お知らせします。", attachments: [] },
     { cat: "health", title: "歯科健診の結果について（受診のお願い）", target: { all: false, classes: [], kids: ["K0003", "K0011"] }, status: "sent", sentAt: bcAt(-5, "17:30"), requireAck: true,
       body: "先日の歯科健診で、むし歯の疑いがありました。\n\nお手数ですが、かかりつけの歯科医院を受診し、結果を担任までお知らせください。\n受診結果のお知らせ用紙は、連絡袋に入れています。", attachments: ["歯科受診のお知らせ.pdf"] },
+    { cat: "event", title: "もちつき会のお手伝いのお願い", target: { all: false, classes: ["usagi"] }, status: "pending", author: "石井 なつみ", requestedAt: bcAt(0, "09:10"), requireAck: true,
+      body: "12月26日（土）のもちつき会で、もちをつくお手伝いをしてくださる保護者の方を募集します。\n\n時間：9:30〜11:00\n持ち物：エプロン・三角巾\n\nお手伝いいただける方は、「確認しました」を押したあと、連絡帳でお知らせください。", attachments: [] },
     { cat: "urgent", title: "【解除】近隣の不審者情報について", target: { all: true }, status: "sent", sentAt: bcAt(-21, "13:20"), requireAck: true,
       body: "先日お知らせした近隣での不審者情報について、警察から解決したとの連絡がありました。\nご協力ありがとうございました。\n引き続き、お迎えの際はお子さまから目を離さないようお願いします。", attachments: [] },
   ];
@@ -76,6 +78,16 @@ function seedBroadcasts() {
     return out;
   });
 }
+
+/* 承認：承認待ち（pending）のお知らせを配信する・差し戻す */
+function approveBroadcast(b, by) {
+  const later = b.scheduledAt && b.scheduledAt > nowISO();
+  b.status = later ? "scheduled" : "sent";
+  if (!later) { b.sentAt = nowISO(); delete b.scheduledAt; b.reads = {}; }
+  b.approvedBy = by; b.approvedAt = nowISO(); delete b.returnNote;
+  persistBroadcasts();
+}
+function returnBroadcast(b, note, by) { b.status = "draft"; b.returnNote = note; b.returnedBy = by; b.updatedAt = nowISO(); persistBroadcasts(); }
 
 function loadBroadcasts() {
   try { const s = localStorage.getItem(BC_KEY); if (s) return JSON.parse(s); } catch (e) {}

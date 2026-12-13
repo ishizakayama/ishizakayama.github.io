@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../icons/app/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/app/icon-180.png">
+<title>勤務表 | にじいろノート</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  .page { max-width: 1400px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .mnav { display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 12px; padding: 3px; }
+  .mnav button { border: 0; background: none; padding: 6px 12px; border-radius: 9px; font-size: 15px; color: var(--blue); }
+  .mnav b { font-size: 16px; min-width: 112px; text-align: center; }
+  .bar .spacer { flex: 1; }
+
+  .palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; }
+  .pal { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 5px 10px 5px 5px; display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; text-align: left; }
+  .pal small { display: block; font-size: 11px; color: var(--sub); font-weight: 500; }
+  .pal.on { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10,132,255,.2); }
+  .code { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex: none; }
+  .hint { font-size: 12.5px; color: var(--sub); margin: 8px 2px 0; }
+  .fixed-box { background: #DFF6E5; color: #1E6B35; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .ro-box { background: #FFF4E5; color: #7A5300; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; margin-top: 12px; }
+
+  .gwrap { margin-top: 12px; background: #fff; border-radius: 16px; overflow: auto; max-height: calc(100vh - 230px); -webkit-overflow-scrolling: touch; }
+  table.g { border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  table.g th, table.g td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); text-align: center; padding: 0; }
+  table.g thead th { position: sticky; top: 0; background: #FAFAFC; z-index: 2; font-weight: 600; padding: 6px 0 4px; min-width: 34px; }
+  table.g thead th small { display: block; font-size: 10.5px; color: var(--sub); font-weight: 500; }
+  table.g .nm { position: sticky; left: 0; background: #fff; z-index: 1; text-align: left; padding: 6px 12px; min-width: 150px; white-space: nowrap; }
+  table.g thead .nm { z-index: 3; background: #FAFAFC; }
+  table.g .nm b { display: block; font-size: 13.5px; } table.g .nm small { color: var(--sub); font-size: 11px; }
+  .sun, .hol { color: #D70015; } .sat { color: #0060DF; }
+  td.c { height: 40px; min-width: 34px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  td.c.closed { background: #F7F7F9; }
+  td.c span { display: inline-flex; width: 28px; height: 28px; border-radius: 7px; align-items: center; justify-content: center; font-weight: 800; font-size: 13.5px; }
+  td.c:hover { background: #EEF4FF; }
+  .painting td.c { touch-action: none; }
+  .ro td.c { cursor: default; } .ro td.c:hover { background: inherit; }
+  td.today, th.today { box-shadow: inset 0 0 0 2px rgba(10,132,255,.35); }
+  td.sum, th.sum { min-width: 56px; font-weight: 700; padding: 0 6px; background: #FAFAFC; }
+  tfoot td { background: #FAFAFC; font-size: 12px; height: 30px; }
+  tfoot tr:first-child td { border-top: 1.5px solid #D1D1D6; }
+  tfoot td.nm { background: #FAFAFC; z-index: 2; font-weight: 600; color: var(--sub); padding-top: 4px; padding-bottom: 4px; }
+  tfoot td.warn { color: #D70015; font-weight: 800; background: #FFF0F0; }
+
+  .pop { position: fixed; z-index: 50; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2); padding: 8px; width: 230px; }
+  .pop .ph { font-size: 12.5px; color: var(--sub); padding: 2px 6px 8px; }
+  .pop .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .pop button { border: 0; background: var(--bg); border-radius: 10px; padding: 6px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; text-align: left; }
+  .pop button.cur { box-shadow: inset 0 0 0 2px var(--blue); }
+  .pop button small { display: block; font-size: 10.5px; color: var(--sub); font-weight: 500; }
+
+  /* パターン */
+  table.pt { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.pt th, table.pt td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+  table.pt th { font-size: 12px; color: var(--sub); }
+  table.pt input[type=text], table.pt input[type=time], table.pt input[type=number] { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 14px; width: 100%; background: #fff; }
+  table.pt input.cd { width: 46px; text-align: center; font-weight: 800; }
+  table.pt input[type=number] { width: 70px; }
+  table.pt input[type=color] { width: 40px; height: 32px; border: 0; padding: 0; background: none; }
+  table.pt td.h { white-space: nowrap; color: var(--sub); font-size: 13px; }
+  .twrap { overflow-x: auto; }
+
+  @media (max-width: 640px) {
+    .gwrap { max-height: none; }
+    .mnav b { min-width: 96px; }
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 8mm; }
+    .bar, .palette, .hint, .ro-box, .fixed-box, #tabs, .demo-bar, .note { display: none !important; }
+    .page { padding: 0; max-width: none; }
+    .print-h { display: block !important; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .gwrap { max-height: none; overflow: visible; border-radius: 0; }
+    table.g { font-size: 9px; width: 100%; }
+    table.g thead th, table.g td { min-width: 0; }
+    td.c { height: 22px; } td.c span { width: auto; height: auto; background: none !important; color: #000 !important; }
+    table.g .nm { min-width: 0; padding: 2px 4px; } table.g .nm b { font-size: 9.5px; }
+    table.g th, table.g td { border-color: #999; }
+    tfoot td, table.g thead th { position: static; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="back" href="../home/"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>ホーム</a>
+  <div class="title"><img src="../icons/svg/shift.svg" alt="">勤務表</div>
+  <span class="spacer"></span>
+  <a class="btn" href="../timecard/"><span class="wide">出退勤管理を開く</span><span>›</span></a>
+</header>
+<main class="page">
+  <div class="print-h" hidden id="printH"></div>
+  <div class="bar">
+    <div class="seg" id="tabs"></div>
+    <div class="mnav" id="mnav"><button data-m="-1" aria-label="前の月">‹</button><b id="ymText"></b><button data-m="1" aria-label="次の月">›</button></div>
+    <span class="spacer"></span>
+    <div id="tools" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  </div>
+  <div id="main"></div>
+  <div class="demo-bar"><span id="meBox"></span><button class="demo" id="reset">（試作用）勤務表とパターンを元に戻す</button></div>
+  <p class="note" style="text-align:center">※ 職員は架空のサンプルです。試作版のため、勤務表はこの端末の中だけに保存されます。入力した勤務は「出退勤管理」の勤務（遅れ・早く退勤の判定）にも使われます。</p>
+</main>
+<div id="toast"></div>
+
+<script src="../shared/settings.js"></script>
+<script src="../shared/org.js?v=20261213"></script>
+<script src="../children/store.js?v=20261213"></script>
+<script src="../menu/store.js"></script>
+<script src="../shared/me.js"></script>
+<script src="../shared/shiftplan.js"></script>
+<script src="../shared/pageui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

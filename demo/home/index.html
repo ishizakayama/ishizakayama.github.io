@@ -67,6 +67,8 @@
   .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; background: linear-gradient(#7FB8FF, #3D7BF0); }
   .me small { display: block; color: var(--sub); font-size: 11px; line-height: 1.1; }
   .me b { font-size: 14px; }
+  .me { position: relative; cursor: pointer; }
+  .me select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 
   /* ── あいさつ ── */
   .hello { margin: 30px 0 22px; display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
@@ -97,6 +99,7 @@
   .list .tag.red { background: #FFE5E3; color: #D70015; }
   .list .tag.blue { background: #E3EEFF; color: #0060DF; }
   .list .tag.green { background: #DFF6E5; color: #1E8E3E; }
+  .list .tag.orange { background: #FFF0DB; color: #B25E00; }
   .list .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .menu-items { margin-top: 12px; font-size: 14px; line-height: 1.7; }
   .menu-items b { display: inline-block; width: 3.2em; color: var(--sub); font-size: 12px; }
@@ -147,7 +150,7 @@
     .brand .logo { width: 30px; height: 30px; font-size: 16px; border-radius: 9px; }
     .round-btn { width: 38px; height: 38px; }
     .me { padding: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-    .me div { display: none; }
+    .me div:not(.avatar) { display: none; }
     .avatar { width: 38px; height: 38px; }
     .hello { margin: 18px 2px 14px; }
     .hello .date { font-size: 13px; }
@@ -190,9 +193,10 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A3A3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
       <span class="dot"></span>
     </button>
-    <div class="me">
-      <div class="avatar">山</div>
-      <div><small>ひまわり組 担任</small><b>山田 花子 先生</b></div>
+    <div class="me" id="meBox" title="（試作用）ログイン中の職員を切り替え">
+      <div class="avatar" id="meAv">山</div>
+      <div><small id="meRole">ひまわり組 担任</small><b id="meName">山田 花子 先生</b></div>
+      <select id="meSel" aria-label="ログイン中の職員（試作用）"></select>
     </div>
   </header>
 
@@ -223,12 +227,8 @@
     </article>
 
     <article class="widget">
-      <div class="w-head"><img src="../icons/svg/approval-tray.svg" alt="">承認待ち<span class="spacer"></span><span style="color:var(--red)">3件</span></div>
-      <ul class="list">
-        <li><span class="tag green">記録</span><span class="t">12月週案（ひまわり組）</span></li>
-        <li><span class="tag green">配信</span><span class="t">クリスマス会のお知らせ</span></li>
-        <li><span class="tag green">資料</span><span class="t">ドキュメンテーション 12/8</span></li>
-      </ul>
+      <div class="w-head"><img src="../icons/svg/approval-tray.svg" alt=""><span id="aprHead">承認待ち</span><span class="spacer"></span><span style="color:var(--red)" id="aprCount"></span></div>
+      <ul class="list" id="aprList"></ul>
     </article>
 
     <article class="widget">
@@ -245,12 +245,13 @@
     <a class="app" href="../broadcast/"><div class="ic"><img src="../icons/svg/broadcast.svg" alt=""></div><span>お知らせ<wbr>一斉配信</span></a>
     <a class="app" href="../attendance/"><div class="ic"><img src="../icons/svg/attendance-children.svg" alt=""><span class="badge" id="attBadge" hidden></span></div><span>登降園管理</span></a>
     <a class="app" href="../timecard/"><div class="ic"><img src="../icons/svg/staff-timecard.svg" alt=""></div><span>出退勤管理</span></a>
+    <a class="app" href="../shift/"><div class="ic"><img src="../icons/svg/shift.svg" alt=""></div><span>勤務表</span></a>
     <a class="app" href="../survey/"><div class="ic"><img src="../icons/svg/survey.svg" alt=""></div><span>アンケート</span></a>
-    <a class="app" href="#library"><div class="ic"><img src="../icons/svg/library.svg" alt=""></div><span>資料室</span></a>
+    <a class="app" href="../library/"><div class="ic"><img src="../icons/svg/library.svg" alt=""></div><span>資料室</span></a>
     <a class="app" href="../records/"><div class="ic"><img src="../icons/svg/records-plans.svg" alt=""><span class="badge" id="recBadge" hidden></span></div><span>記録と計画</span></a>
     <a class="app" href="../documentation/"><div class="ic"><img src="../icons/svg/documentation.svg" alt=""></div><span>ドキュメン<wbr>テーション</span></a>
     <a class="app" href="../children/"><div class="ic"><img src="../icons/svg/child-register.svg" alt=""></div><span>園児台帳</span></a>
-    <a class="app" href="#approval"><div class="ic"><img src="../icons/svg/approval-tray.svg" alt=""><span class="badge">3</span></div><span>承認トレイ</span></a>
+    <a class="app" href="../approval/"><div class="ic"><img src="../icons/svg/approval-tray.svg" alt=""><span class="badge" id="aprBadge" hidden></span></div><span>承認トレイ</span></a>
     <a class="app" href="../menu/"><div class="ic"><img src="../icons/svg/menu.svg" alt=""></div><span>行事・献立</span></a>
     <a class="app" href="../settings/"><div class="ic"><img src="../icons/svg/settings.svg" alt=""></div><span>設定</span></a>
   </nav>
@@ -263,8 +264,10 @@
 <script src="../children/store.js?v=20261213"></script>
 <script src="../messages/store.js?v=2"></script>
 <script src="../menu/store.js"></script>
-<script src="../shared/punch.js?v=20261213"></script>
+<script src="../shared/shiftplan.js"></script>
+<script src="../shared/punch.js?v=20261214"></script>
 <script src="../daily/store.js?v=20261214"></script>
+<script src="../shared/me.js"></script>
 <script>
   // 今日の登園状況：デイリーボードの出席簿から表示
   (function () {
@@ -276,6 +279,24 @@
   })();
 </script>
 <script>
+  // ログイン中の職員（試作用に切り替えられる）と、承認トレイの件数
+  (function () {
+    document.getElementById("meAv").textContent = ME.name.split(" ")[1]?.[0] || ME.name[0];
+    document.getElementById("meRole").textContent = meRoleText();
+    document.getElementById("meName").textContent = ME.name + " 先生";
+    const sel = document.getElementById("meSel");
+    sel.innerHTML = Object.keys(PERMS).map(p => { const l = ORG.staff.filter(s => s.active && s.perm === p); return l.length ? `<optgroup label="${PERMS[p].label}">${l.map(s => `<option value="${s.id}" ${s.id === ME.id ? "selected" : ""}>${s.name}（${s.role}）</option>`).join("")}</optgroup>` : ""; }).join("");
+    sel.onchange = () => { setMe(sel.value); location.reload(); };
+    const items = aprPendingItems().filter(x => canApprove() || x.by === ME.name), n = items.length, b = document.getElementById("aprBadge");
+    if (n && canApprove()) { b.textContent = n; b.hidden = false; }
+    const TAG = { broadcast: ["配信", "blue"], docu: ["ドキュ", "orange"], survey: ["アンケ", ""], record: ["記録", "green"] };
+    const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    document.getElementById("aprHead").textContent = canApprove() ? "承認待ち" : "承認を依頼中";
+    document.getElementById("aprCount").textContent = n ? `${n}件` : "";
+    document.getElementById("aprList").innerHTML = n ? items.slice(0, 3).map(x => `<li><span class="tag ${TAG[x.kind][1]}">${TAG[x.kind][0]}</span><span class="t">${e(x.title)}</span></li>`).join("")
+      : `<li><span class="t" style="color:var(--sub)">${canApprove() ? "承認待ちはありません" : "依頼中のものはありません"}</span></li>`;
+    const w = document.getElementById("aprList").closest(".widget"); w.style.cursor = "pointer"; w.onclick = () => { location.href = "../approval/"; };
+  })();
   // 記録と計画：承認待ちの件数
   (function () {
     try {
@@ -331,7 +352,7 @@
     document.getElementById("clock").textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
     const h = d.getHours();
     const g = h < 10 ? "おはようございます" : h < 17 ? "こんにちは" : "おつかれさまです";
-    document.getElementById("greet").textContent = `${g}、山田先生`;
+    document.getElementById("greet").textContent = `${g}、${ME.name.split(" ")[0]}先生`;
   }
   tick();
   setInterval(tick, 15000);

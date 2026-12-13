@@ -2,8 +2,8 @@
 /* ───────── アンケート（職員）：作成・配信・集計 ─────────
    データは ../parent/store.js（保護者アプリと同じ）。匿名のアンケートは、回答と園児を結びつけずに集計する。 */
 
-const SV_STAFF = "山田 花子"; // ログイン中の職員（ログイン機能ができるまでの仮）
-const STATE = { open: { label: "受付中", cls: "p-open" }, draft: { label: "下書き", cls: "p-draft" }, closed: { label: "締め切り", cls: "p-closed" } };
+const SV_STAFF = typeof ME !== "undefined" ? ME.name : "山田 花子"; // ログイン中の職員（ログイン機能ができるまでの仮）
+const STATE = { open: { label: "受付中", cls: "p-open" }, pending: { label: "承認待ち", cls: "p-draft" }, draft: { label: "下書き", cls: "p-draft" }, closed: { label: "締め切り", cls: "p-closed" } };
 let filter = "open";
 
 const dShort = iso => { const d = new Date(iso + "T00:00:00"); return `${d.getMonth() + 1}/${d.getDate()}（${WK[d.getDay()]}）`; };
@@ -36,14 +36,14 @@ function renderList() {
   const list = SURVEYS.filter(s => filter === "all" || surveyState(s) === filter)
     .sort((a, b) => (b.sentAt || b.createdAt).localeCompare(a.sentAt || a.createdAt));
   $("#main").innerHTML = `
-    <div class="filters"><div class="seg" id="seg">${[["open", "受付中"], ["draft", "下書き"], ["closed", "締め切り"], ["all", "すべて"]].map(([k, l]) =>
+    <div class="filters"><div class="seg" id="seg">${[["open", "受付中"], ["pending", "承認待ち"], ["draft", "下書き"], ["closed", "締め切り"], ["all", "すべて"]].map(([k, l]) =>
       `<button class="${filter === k ? "on" : ""}" data-f="${k}">${l}${k !== "all" ? `<small>${cnt(k)}</small>` : ""}</button>`).join("")}</div></div>
     ${list.length ? `<div class="grid">${list.map(s => {
       const r = rateOf(s), st = surveyState(s);
       return `<button class="scard" data-go="${st === "draft" ? "edit" : "s"}/${s.id}"><div>${pill(s)}</div><div class="t">${esc(s.title)}</div>
         <div class="m">${esc(targetText(s.target))}・${st === "draft" ? `作成 ${atText(s.createdAt)}` : `締め切り ${dShort(s.deadline)}`}・${esc(s.author)}</div>
-        ${st === "draft" ? `<div class="m">まだ配信していません。開いて編集・配信します。</div>` : `<div class="rate"><div class="bar"><span style="width:${r.p}%;${r.p < 50 && st === "open" ? "background:var(--orange)" : ""}"></span></div><b>${r.p}%</b><span class="muted">${r.n}/${r.total}名</span></div>`}
-      </button>`; }).join("")}</div>` : `<div class="empty">${filter === "draft" ? "下書きはありません" : "アンケートはありません"}</div>`}
+        ${st === "pending" ? `<div class="m">${atText(s.requestedAt)} に承認を依頼しました。承認されると配信されます。</div>` : st === "draft" ? `<div class="m">${s.returnNote ? `<b style="color:#B25E00">差し戻し：${esc(s.returnNote)}</b>` : "まだ配信していません。開いて編集・配信します。"}</div>` : `<div class="rate"><div class="bar"><span style="width:${r.p}%;${r.p < 50 && st === "open" ? "background:var(--orange)" : ""}"></span></div><b>${r.p}%</b><span class="muted">${r.n}/${r.total}名</span></div>`}
+      </button>`; }).join("")}</div>` : `<div class="empty">${filter === "draft" ? "下書きはありません" : filter === "pending" ? "承認待ちはありません" : "アンケートはありません"}</div>`}
     <p class="note" style="margin-top:16px">アンケートは保護者アプリの「お知らせ」→「アンケート」に届きます。回答は園児ごとに1つです。</p>`;
   $("#seg").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { filter = b.dataset.f; renderList(); } };
 }
@@ -54,6 +54,7 @@ function renderResult(id) {
   const s = SURVEYS.find(x => x.id === id);
   if (!s) return go("");
   const st = surveyState(s), r = rateOf(s), resp = surveyResponses(s);
+  if (st === "pending") return renderPending(s, r);
   if (s.anonymous && resTab !== "sum") resTab = "sum";
   const clsRows = !s.anonymous ? CLASSES.filter(c => r.kids.some(k => k.cls === c.id)).map(c => {
     const ks = r.kids.filter(k => k.cls === c.id), n = ks.filter(k => surveyAnswered(s, k.id)).length, p = Math.round((n / ks.length) * 100);
@@ -166,7 +167,7 @@ function renderEdit(id) {
     <div class="foot">
       ${orig && !sent ? `<button class="btn danger" data-act="delDraft">削除</button>` : ""}<span class="spacer"></span>
       <button class="btn" data-act="cancel">やめる</button>
-      ${sent ? `<button class="btn primary" data-act="saveSent">保存する</button>` : `<button class="btn" data-act="saveDraft">下書き保存</button><button class="btn primary" data-act="publish">配信する</button>`}
+      ${sent ? `<button class="btn primary" data-act="saveSent">保存する</button>` : `<button class="btn" data-act="saveDraft">下書き保存</button><button class="btn primary" data-act="publish">${needsApproval("survey") ? "承認を依頼" : "配信する"}</button>`}
     </div>`;
 }
 function readEdit() {
@@ -190,9 +191,20 @@ function validate(d, publishing) {
   });
   return e;
 }
+function renderPending(s, r) {
+  $("#main").innerHTML = `
+    <div class="card" style="margin-top:0"><div>${pill(s)}</div><h2>${esc(s.title)}</h2>
+      <div class="note">${esc(targetText(s.target))}（${r.total}名）・締め切り ${dShort(s.deadline)}・作成 ${esc(s.author)}・${atText(s.requestedAt)} 承認を依頼</div>
+      ${s.desc ? `<div class="desc">${esc(s.desc)}</div>` : ""}
+      <div class="locked">${esc(approverText())}が承認すると、保護者に配信されます。</div>
+      <div class="acts">${canApprove() ? `<button class="btn primary" data-act="approve">承認して配信</button><button class="btn danger" data-act="ret">差し戻す</button><button class="btn" data-go="edit/${s.id}">内容を直す</button>`
+        : `<button class="btn" data-act="cancelReq">依頼を取り消して下書きに戻す</button>`}</div></div>
+    <div class="card"><h3>質問</h3>${s.questions.map((q, i) => `<div class="q"><div class="ql">${i + 1}. ${esc(q.label)}<small>${Q_TYPES[q.type].label}${q.required ? "・必須" : ""}</small></div>${q.options.length ? `<div class="note">${q.options.map(esc).join("　/　")}</div>` : ""}</div>`).join("")}</div>`;
+}
 function commit(status) {
   readEdit();
-  const d = draft, publishing = status === "open";
+  const asking = status === "open" && needsApproval("survey") && SURVEYS.find(x => x.id === draft._for)?.status !== "open";
+  const d = draft, publishing = status === "open" && !asking;
   d._errs = validate(d, publishing);
   if (d._errs.length) { renderEdit(d._for === "new" ? null : d._for); $("#errs").scrollIntoView({ block: "center" }); return; }
   const clean = { ...d, questions: d.questions.map(q => ({ ...q, options: Q_TYPES[q.type].choice ? q.options.filter(Boolean) : [] })) };
@@ -206,11 +218,12 @@ function commit(status) {
   const keep = { id: s.id, author: s.author, createdAt: s.createdAt, answers: s.answers || {}, answered: s.answered || {}, responses: s.responses || [], sentAt: s.sentAt, remind: s.remind, status: s.status };
   Object.assign(s, clean, keep);
   if (status === "draft") s.status = "draft";
-  if (publishing) { s.status = "open"; s.sentAt = nowAt(); }
+  if (asking) { s.status = "pending"; s.requestedAt = nowAt(); delete s.returnNote; }
+  if (publishing) { s.status = "open"; s.sentAt = nowAt(); delete s.returnNote; }
   if (status === "keep" && s.status === "closed" && s.deadline >= todayISO()) s.status = "open";
   persistSurveys();
   draft = null;
-  toast(publishing ? `配信しました（${rateOf(s).total}名）` : status === "draft" ? "下書きを保存しました" : "保存しました");
+  toast(asking ? "承認を依頼しました" : publishing ? `配信しました（${rateOf(s).total}名）` : status === "draft" ? "下書きを保存しました" : "保存しました");
   if (status === "draft") { filter = "draft"; go(""); } else go(`s/${s.id}`);
 }
 
@@ -248,9 +261,14 @@ document.addEventListener("click", e => {
       draft._errs = validate(draft, true);
       if (draft._errs.length) { renderEdit(draft._for === "new" ? null : draft._for); $("#errs").scrollIntoView({ block: "center" }); break; }
       const n = KIDS.filter(k => k.status === "enrolled" && (draft.target.all || draft.target.classes.includes(k.cls))).length;
+      if (needsApproval("survey")) { dialog({ title: "承認を依頼しますか？", html: `${esc(approverText())}が承認すると、${esc(targetText(draft.target))}（${n}名）の保護者に配信されます。`, buttons: [{ label: "やめる" }, { label: "依頼する", cls: "primary", onClick: () => commit("open") }] }); break; }
       dialog({ title: "配信しますか？", html: `${esc(targetText(draft.target))}（${n}名）の保護者に届きます。${draft.anonymous ? "<br><b>匿名</b>のアンケートとして配信します。" : ""}`, buttons: [{ label: "やめる" }, { label: "配信する", cls: "primary", onClick: () => commit("open") }] });
     } break;
     case "saveDraft": commit("draft"); break;
+    case "approve": dialog({ title: "承認して配信しますか？", html: `${esc(targetText(s.target))}（${rateOf(s).total}名）の保護者に届きます。`, buttons: [{ label: "やめる" }, { label: "承認する", cls: "primary", onClick: () => { approveSurvey(s, ME.name); aprLog({ kind: "survey", title: s.title, by: s.author, decision: "approved" }); toast("承認して配信しました"); render(); } }] }); break;
+    case "ret": { const el = dialog({ title: "差し戻しますか？", html: `作成者に、直してほしいところを伝えます。<textarea class="inp" id="retNote" rows="3" style="margin-top:8px" placeholder="例：締め切りを1週間のばしてください"></textarea>`, buttons: [{ label: "やめる" }, { label: "差し戻す", cls: "danger", keep: true, onClick: close => {
+      const note = el.querySelector("#retNote").value.trim(); if (!note) return el.querySelector("#retNote").focus(); close(); returnSurvey(s, note, ME.name); aprLog({ kind: "survey", title: s.title, by: s.author, decision: "returned", note }); toast("差し戻しました"); filter = "draft"; go(""); } }] }); } break;
+    case "cancelReq": s.status = "draft"; persistSurveys(); toast("下書きに戻しました"); filter = "draft"; go(""); break;
     case "saveSent": commit("keep"); break;
     case "cancel": { const f = draft?._for; draft = null; go(f && f !== "new" && SURVEYS.find(x => x.id === f)?.status !== "draft" ? `s/${f}` : ""); } break;
     case "delDraft": dialog({ title: "下書きを削除しますか？", html: "元に戻せません。", buttons: [{ label: "やめる" }, { label: "削除", cls: "danger", onClick: () => { SURVEYS = SURVEYS.filter(x => x.id !== id); persistSurveys(); draft = null; toast("削除しました"); go(""); } }] }); break;

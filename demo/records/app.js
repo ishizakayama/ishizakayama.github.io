@@ -151,7 +151,7 @@ function renderRec() {
   const status = d ? `${REC_STATUS[st]}・最終更新 ${atText(d.updatedAt)}` : "まだ保存していません";
   let btns;
   if (st === "new" || st === "draft") btns = `${d ? `<button class="btn danger" data-act="delete">削除</button>` : ""}<button class="btn" data-act="save">下書き保存</button><button class="btn primary" data-act="submit">提出（承認依頼）</button>`;
-  else if (st === "submitted") btns = `<button class="btn" data-act="save">保存</button><button class="btn danger" data-act="return">差し戻す</button><button class="btn green" data-act="approve">承認する</button>`;
+  else if (st === "submitted") btns = typeof canApprove === "function" && !canApprove() ? `<span class="by" style="align-self:center">${esc(approverText())}の承認を待っています</span>` : `<button class="btn" data-act="save">保存</button><button class="btn danger" data-act="return">差し戻す</button><button class="btn green" data-act="approve">承認する</button>`;
   else btns = `<button class="btn" data-act="unapprove">承認を取り消す</button><button class="btn primary" data-act="print">PDF・印刷</button>`;
   $("#recFoot").innerHTML = `<span class="doc-status">${status}${st === "submitted" ? "　※ 承認は園長・主任が行います" : ""}</span>${btns}`;
 }
@@ -198,9 +198,9 @@ function recAction(a) {
     return;
   }
   if (a === "approve") {
-    dialog({ title: "承認しますか？", html: `<p>${esc(def.title)}を承認済みにします。承認後は内容を直せなくなります。</p><p class="demo-note">※ 試作版のため、だれでも承認できます。職員の設定ができたら、園長・主任だけが承認できるようにします。</p>`,
+    dialog({ title: "承認しますか？", html: `<p>${esc(def.title)}を承認済みにします。承認後は内容を直せなくなります。</p>`,
       buttons: [{ label: "キャンセル" }, { label: "承認する", cls: "green", onClick: () => {
-        const dd = curDoc(); dd.approvedBy = "園長 佐藤 よしこ"; dd.approvedAt = recNow();
+        const dd = curDoc(); dd.approvedBy = typeof ME !== "undefined" ? `${ME.role} ${ME.name}` : "園長 佐藤 よしこ"; if (typeof aprLog === "function") aprLog({ kind: "record", title: REC_DEFS[dd.kind].title, by: dd.by, decision: "approved" }); dd.approvedAt = recNow();
         if (storeCur("approved")) toast("承認しました");
       } }] });
     return;
@@ -209,7 +209,7 @@ function recAction(a) {
     dialog({ title: "差し戻しますか？", html: `<p>作成者に、直してほしいところを伝えます。</p><textarea id="retNote" class="ret-in" rows="3" placeholder="例：ねらいをもう少し具体的に書いてください"></textarea>`,
       buttons: [{ label: "キャンセル" }, { label: "差し戻す", cls: "danger", onClick: el => {
         const note = el.querySelector("#retNote").value.trim() || "内容を確認してください";
-        const dd = curDoc(); dd.returnNote = note;
+        const dd = curDoc(); dd.returnNote = note; if (typeof aprLog === "function") aprLog({ kind: "record", title: REC_DEFS[dd.kind].title, by: dd.by, decision: "returned", note });
         if (storeCur("draft")) { curDoc().returnNote = note; persistRec(); renderAll(); renderRec(); toast("差し戻しました"); }
       } }] });
     setTimeout(() => $("#retNote")?.focus(), 50);
@@ -420,3 +420,8 @@ $("#resetRec").onclick = () => dialog({ title: "サンプルに戻しますか�
   buttons: [{ label: "キャンセル" }, { label: "戻す", cls: "danger", onClick: () => { resetRecords(); closeRec(true); renderAll(); toast("サンプルに戻しました"); } }] });
 if (!localStorage.getItem(REC_KEY)) persistRec();
 renderAll();
+/* 承認トレイなどから開く：#open=R0001 */
+{
+  const m = location.hash.match(/open=(R\d+)/), d = m && REC.docs.find(x => x.id === m[1]);
+  if (d) { ui.tab = d.kind; renderAll(); openRec(d.id); history.replaceState(null, "", location.pathname + "#" + d.kind); }
+}

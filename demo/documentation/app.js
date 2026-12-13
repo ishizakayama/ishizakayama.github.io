@@ -67,7 +67,7 @@ const readStat = d => { const total = docuKids(d).length, read = Object.keys(d.r
 const clsPills = t => (t.all ? `<span class="pill gray">全クラス</span>` : t.classes.map(c => `<span class="cpill"><i style="background:${C[c].color}"></i>${C[c].name}</span>`).join(""));
 function renderFilters() {
   const n = v => DOCU.list.filter(d => d.status === v).length;
-  $("#views").innerHTML = [["sent", "配信済み"], ["draft", "下書き"]].map(([v, l]) => `<button class="${state.view === v ? "on" : ""}" data-view="${v}">${l}<small>${n(v)}</small></button>`).join("");
+  $("#views").innerHTML = [["sent", "配信済み"], ["pending", "承認待ち"], ["draft", "下書き"]].map(([v, l]) => `<button class="${state.view === v ? "on" : ""}" data-view="${v}">${l}<small>${n(v)}</small></button>`).join("");
   $("#clsChips").innerHTML = [["all", "すべてのクラス"], ...CLASSES.map(c => [c.id, c.name])].map(([id, l]) => `<button class="${state.cls === id ? "on" : ""}" data-cls="${id}">${l}</button>`).join("");
 }
 function renderList() {
@@ -80,9 +80,9 @@ function renderList() {
         <div class="l1"><span class="date">${dLabel(d.date)}</span>${clsPills(d.target)}</div>
         <h3>${esc(d.title || "（タイトルなし）")}</h3>
         <p class="ex">${esc(d.body.replace(/\n+/g, " "))}</p>
-        <div class="l2">${d.status === "sent" ? `<span>既読 <b>${s.read}/${s.total}名</b></span><span class="bar"><i style="width:${s.p}%"></i></span>` : `<span>${dtText(d.updatedAt)} 保存</span>`}<span class="by">${esc(d.author)}</span></div>
+        <div class="l2">${d.status === "sent" ? `<span>既読 <b>${s.read}/${s.total}名</b></span><span class="bar"><i style="width:${s.p}%"></i></span>` : d.status === "pending" ? `<span class="pill orange">承認待ち</span><span>${dtText(d.requestedAt)} 依頼</span>` : `${d.returnNote ? `<span class="pill orange">差し戻し</span>` : ""}<span>${dtText(d.updatedAt)} 保存</span>`}<span class="by">${esc(d.author)}</span></div>
       </div></article>`;
-  }).join("") || `<div class="empty">${state.q ? "見つかりませんでした" : state.view === "sent" ? "配信したドキュメンテーションはありません" : "下書きはありません"}</div>`;
+  }).join("") || `<div class="empty">${state.q ? "見つかりませんでした" : state.view === "sent" ? "配信したドキュメンテーションはありません" : state.view === "pending" ? "承認待ちはありません" : "下書きはありません"}</div>`;
   hydrate($("#list"));
 }
 function renderAll() { renderFilters(); renderList(); }
@@ -129,6 +129,11 @@ function openDetail(id) {
     const a = e.target.closest("[data-act]")?.dataset.act, d = DOCU.list.find(x => x.id === selId);
     if (a === "edit") { closeDetail(); openComposer(d.id); }
     if (a === "copy") { closeDetail(); openComposer(null, d); }
+    if (a === "approve") dialog({ title: "承認して配信しますか？", html: `<p><b>${esc(d.title)}</b></p><p>${esc(docuTargetLabel(d.target))}（園児${docuKids(d).length}名）の保護者に届きます。</p>`,
+      buttons: [{ label: "キャンセル" }, { label: "承認する", cls: "primary", onClick: () => { approveDocu(d, ME.name); aprLog({ kind: "docu", title: d.title, by: d.author, decision: "approved" }); state.view = "sent"; renderAll(); renderDetail(); toast("承認して配信しました"); } }] });
+    if (a === "ret") dialog({ title: "差し戻しますか？", html: `<p>作成者に、直してほしいところを伝えます。</p><textarea id="retNote" rows="3" style="width:100%;margin-top:8px;border:1px solid rgba(60,60,67,.2);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px" placeholder="例：写真のコメントを入れてください"></textarea>`,
+      buttons: [{ label: "キャンセル" }, { label: "差し戻す", cls: "danger", keep: true, onClick: close => { const note = $("#retNote").value.trim(); if (!note) return $("#retNote").focus(); close(); returnDocu(d, note, ME.name); aprLog({ kind: "docu", title: d.title, by: d.author, decision: "returned", note }); state.view = "draft"; renderAll(); renderDetail(); toast("差し戻しました"); } }] });
+    if (a === "cancelReq") { d.status = "draft"; d.updatedAt = nowAt(); persistDocu(); state.view = "draft"; renderAll(); renderDetail(); toast("下書きに戻しました"); }
     if (a === "del") dialog({ title: "削除しますか？", html: `<p>「${esc(d.title)}」を削除します。${d.status === "sent" ? "保護者アプリからも見えなくなります。" : ""}元に戻せません。</p>`,
       buttons: [{ label: "キャンセル" }, { label: "削除", cls: "danger", onClick: () => { removeDocu(d); closeDetail(); renderAll(); toast("削除しました"); } }] });
   });
@@ -143,8 +148,10 @@ function renderDetail() {
     <div class="d-status">${d.status === "sent" ? `<div><b>${dtText(d.sentAt)} 配信</b><small>${esc(d.author)}</small></div>
         <div class="rd"><span>既読 <b>${s.read}/${s.total}名</b>（${s.p}%）</span><span class="bar"><i style="width:${s.p}%"></i></span>
         ${un.length ? `<details><summary>未読 ${un.length}名</summary><div class="unread">${un.map(k => `<span>${esc(k.name)}<small>${C[k.cls].name}</small></span>`).join("")}</div></details>` : ""}</div>`
-      : `<div><b>下書き</b><small>${dtText(d.updatedAt)} 保存・${esc(d.author)}</small></div>`}
-      <div class="acts"><button class="btn ${d.status === "draft" ? "primary" : ""}" data-act="edit">${d.status === "draft" ? "続きを書く" : "修正する"}</button><button class="btn" data-act="copy">複製</button><button class="btn danger-text" data-act="del">削除</button></div>
+      : d.status === "pending" ? `<div><b>承認待ち</b><small>${dtText(d.requestedAt)} 依頼・${esc(d.author)}・${esc(approverText())}が承認すると配信されます</small></div>`
+      : `<div><b>下書き</b><small>${dtText(d.updatedAt)} 保存・${esc(d.author)}</small>${d.returnNote ? `<div class="ret-note">差し戻し：${esc(d.returnNote)}${d.returnedBy ? `（${esc(d.returnedBy)}）` : ""}</div>` : ""}</div>`}
+      <div class="acts">${d.status === "pending" ? (canApprove() ? `<button class="btn primary" data-act="approve">承認して配信</button><button class="btn" data-act="ret">差し戻す</button><button class="btn" data-act="edit">内容を直す</button>` : `<button class="btn" data-act="cancelReq">依頼を取り消す</button>`)
+        : `<button class="btn ${d.status === "draft" ? "primary" : ""}" data-act="edit">${d.status === "draft" ? "続きを書く" : "修正する"}</button><button class="btn" data-act="copy">複製</button><button class="btn danger-text" data-act="del">削除</button>`}</div>
     </div>
     <div class="lbl">保護者アプリでの見え方</div>
     <div class="dv-wrap">${docuView(d)}</div>`;
@@ -198,7 +205,7 @@ function openComposer(id, copyFrom) {
     </div></div>
     <div class="foot"><span class="sum" id="sendSum"></span>
       ${wasSent ? "" : `<button class="btn" id="saveDraft">下書き保存</button>`}
-      <button class="btn primary" id="sendBtn">${wasSent ? "修正を配信" : "配信する"}</button></div>`);
+      <button class="btn primary" id="sendBtn">${wasSent ? "修正を配信" : needsApproval("docu") ? "承認を依頼" : "配信する"}</button></div>`);
   el.addEventListener("click", e => { if (e.target.closest("[data-cancel]")) closeComposer(); });
   el.addEventListener("keydown", e => { if (e.key === "Escape" && !$(".dialog-backdrop") && !$(".lightbox")) closeComposer(); });
   $("#phToggle").onclick = () => { const p = $("#preview"); p.classList.toggle("show"); $("#phToggle").textContent = p.classList.contains("show") ? "見え方を閉じる" : "保護者アプリでの見え方を表示"; };
@@ -322,7 +329,8 @@ function saveComposer(status) {
     const rec = old || { id: "D" + String(++DOCU.seq).padStart(4, "0"), reads: {}, author: DOCU_STAFF.name };
     const removed = old ? old.photos.filter(p => !p.sample && !d.photos.some(q => q.id === p.id)).map(p => p.id) : [];
     Object.assign(rec, { date: d.date, target: d.target, title: d.title.trim(), body: d.body, photos: d.photos, updatedAt: nowAt() });
-    if (status === "sent") { if (rec.status !== "sent") { rec.sentAt = nowAt(); rec.reads = {}; } else rec.editedAt = nowAt(); rec.status = "sent"; }
+    if (status === "sent" && rec.status !== "sent" && needsApproval("docu")) { rec.status = "pending"; rec.requestedAt = nowAt(); delete rec.returnNote; }
+    else if (status === "sent") { if (rec.status !== "sent") { rec.sentAt = nowAt(); rec.reads = {}; } else rec.editedAt = nowAt(); rec.status = "sent"; delete rec.returnNote; }
     else rec.status = "draft";
     if (!old) DOCU.list.push(rec);
     if (!persistDocu()) { if (!old) DOCU.list.pop(); return toast("保存できませんでした"); }
@@ -330,10 +338,13 @@ function saveComposer(status) {
     addedIds = [];
     closeSheet("composer"); draft = null;
     state.view = rec.status; renderAll();
+    if (rec.status === "pending") return toast("承認を依頼しました");
     toast(status === "sent" ? (old?.sentAt && old.status === "sent" ? "修正を配信しました" : "配信しました") : "下書きを保存しました");
   };
   if (status === "draft") return commit();
   const n = docuKids(d).length, wasSent = editingId && DOCU.list.find(x => x.id === editingId)?.status === "sent";
+  if (!wasSent && needsApproval("docu")) return dialog({ title: "承認を依頼しますか？", html: `<p>${esc(approverText())}が承認すると、<b>${esc(docuTargetLabel(d.target))}</b>（園児${n}名）の保護者に配信されます。</p>`,
+    buttons: [{ label: "キャンセル" }, { label: "依頼する", cls: "primary", onClick: commit }] });
   dialog({ title: wasSent ? "修正を配信しますか？" : "配信しますか？",
     html: `<p><b>${esc(docuTargetLabel(d.target))}</b>（園児${n}名）の保護者に届きます。写真${d.photos.length}枚。${wasSent ? "<br>保護者アプリの内容が修正後のものに変わります。" : ""}</p>`,
     buttons: [{ label: "キャンセル" }, { label: wasSent ? "修正を配信" : "配信する", cls: "primary", onClick: commit }] });

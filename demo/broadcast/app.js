@@ -36,7 +36,7 @@ function dialog({ title, html, buttons }) {
 }
 
 /* ───────── 一覧 ───────── */
-const VIEWS = { sent: "配信済み", scheduled: "予約", draft: "下書き" };
+const VIEWS = { sent: "配信済み", scheduled: "予約", pending: "承認待ち", draft: "下書き" };
 const state = { view: "sent", cat: "all", q: "", sel: null };
 const sortKey = b => b.sentAt || b.scheduledAt || b.updatedAt || "";
 
@@ -58,7 +58,7 @@ function readStat(b) {
 function renderList() {
   const list = filtered();
   if (!list.length) {
-    $("#list").innerHTML = `<div class="empty">${{ sent: "配信済みのお知らせはありません", scheduled: "予約中のお知らせはありません", draft: "下書きはありません" }[state.view]}</div>`;
+    $("#list").innerHTML = `<div class="empty">${{ sent: "配信済みのお知らせはありません", scheduled: "予約中のお知らせはありません", pending: "承認待ちのお知らせはありません", draft: "下書きはありません" }[state.view]}</div>`;
     return;
   }
   $("#list").innerHTML = list.map(b => {
@@ -68,10 +68,11 @@ function renderList() {
       const s = readStat(b);
       stat = `<div class="num">${b.requireAck ? "確認済み" : "既読"} <b>${s.p}%</b>　${s.read}/${s.total}名</div><div class="bar"><span style="width:${s.p}%;${s.p < 60 ? "background:var(--orange)" : ""}"></span></div>`;
     } else if (b.status === "scheduled") stat = `<div class="plan">配信予定<br><b>${dtFull(b.scheduledAt)}</b></div>`;
+    else if (b.status === "pending") stat = `<div class="plan"><span class="pill orange">承認待ち</span><br>${dtText(b.requestedAt)} 依頼</div>`;
     else stat = `<div class="plan">${b.updatedAt ? `${dtText(b.updatedAt)} 保存` : "下書き"}</div>`;
     return `<div class="item" data-id="${b.id}" role="button" tabindex="0">
       <div style="min-width:0">
-        <div class="l1">${catPill(b.cat)}<span>宛先：${esc(targetLabel(b.target))}（${n}名）</span>${b.requireAck ? `<span class="pill blue">確認ボタンあり</span>` : ""}
+        <div class="l1">${catPill(b.cat)}${b.status === "draft" && b.returnNote ? `<span class="pill orange">差し戻し</span>` : ""}<span>宛先：${esc(targetLabel(b.target))}（${n}名）</span>${b.requireAck ? `<span class="pill blue">確認ボタンあり</span>` : ""}
           ${b.status === "sent" ? `<span>${dtText(b.sentAt)} 配信</span>` : ""}<span>${esc(b.author)}</span></div>
         <h3>${esc(b.title || "（タイトルなし）")}</h3>
         <div class="ex">${esc(b.body.replace(/\n+/g, " "))}</div>
@@ -136,13 +137,18 @@ function renderDetail() {
     statusCard = `<section class="card"><h4>配信予定</h4><div class="pad"><div class="big-stat"><b style="font-size:24px">${dtFull(b.scheduledAt)}</b></div>
       <div style="color:var(--sub);font-size:13.5px;margin-top:6px">園児${kids.length}名の保護者に、この時刻に自動で配信されます。</div></div></section>`;
     actions = `<button class="btn primary" id="edit">編集</button><button class="btn green" id="sendNow">今すぐ配信</button><button class="btn" id="unschedule">予約を取り消して下書きに戻す</button>`;
+  } else if (b.status === "pending") {
+    statusCard = `<section class="card"><h4>承認待ち</h4><div class="pad"><div style="font-size:14px;line-height:1.7">${esc(b.author)}さんが ${dtText(b.requestedAt)} に承認を依頼しました。<br>${esc(approverText())}が承認すると、${b.scheduledAt ? `${dtFull(b.scheduledAt)}に` : "すぐに"}保護者に配信されます。</div></div></section>`;
+    actions = canApprove() ? `<button class="btn green" id="approve">承認して配信</button><button class="btn danger" id="ret">差し戻す</button><button class="btn" id="edit">内容を直す</button>`
+      : `<button class="btn" id="cancelReq">依頼を取り消して下書きに戻す</button>`;
   } else {
-    actions = `<button class="btn primary" id="edit">編集して配信</button><button class="btn danger" id="del">削除</button>`;
+    if (b.returnNote) statusCard = `<section class="card"><h4>差し戻されました</h4><div class="pad"><div style="font-size:14px;line-height:1.7;color:#B25E00">${esc(b.returnNote)}</div>${b.returnedBy ? `<div style="font-size:12.5px;color:var(--sub);margin-top:4px">${esc(b.returnedBy)}</div>` : ""}</div></section>`;
+    actions = `<button class="btn primary" id="edit">編集して${needsApproval("broadcast") ? "承認を依頼" : "配信"}</button><button class="btn danger" id="del">削除</button>`;
   }
   $("#detailBody").innerHTML = `
     <div class="d-head">${catPill(b.cat)}<span>宛先：${esc(targetLabel(b.target))}（${kids.length}名）</span>${b.requireAck ? `<span class="pill blue">確認ボタンあり</span>` : ""}</div>
     <h2 class="d-title">${esc(b.title || "（タイトルなし）")}</h2>
-    <div class="d-head">${b.status === "sent" ? `${dtFull(b.sentAt)} 配信` : b.status === "scheduled" ? "予約中" : "下書き"}・作成者 ${esc(b.author)}</div>
+    <div class="d-head">${b.status === "sent" ? `${dtFull(b.sentAt)} 配信` : b.status === "scheduled" ? "予約中" : b.status === "pending" ? "承認待ち" : "下書き"}・作成者 ${esc(b.author)}${b.approvedBy ? `・承認 ${esc(b.approvedBy)}` : ""}</div>
     ${statusCard}
     <section class="card"><h4>本文</h4><div class="pad"><div class="body-text">${esc(b.body) || '<span style="color:var(--sub)">（本文なし）</span>'}</div>
       ${b.attachments.length ? `<div class="files">${b.attachments.map(f => `<span class="file">📎 ${esc(f)}</span>`).join("")}</div>` : ""}</div></section>
@@ -157,6 +163,11 @@ function renderDetail() {
   on("#dup", () => openComposer(null, b));
   on("#edit", () => openComposer(b.id));
   on("#sendNow", () => confirmSend(b, () => { b.status = "sent"; b.sentAt = nowISO(); delete b.scheduledAt; b.reads = {}; persistBroadcasts(); state.view = "sent"; renderAll(); toast("配信しました"); }));
+  on("#approve", () => dialog({ title: "承認して配信しますか？", html: `<p><b>${esc(b.title)}</b></p><p>${b.scheduledAt && b.scheduledAt > nowISO() ? `${dtFull(b.scheduledAt)}に配信されます。` : `園児${kids.length}名の保護者に、すぐに届きます。`}</p>`,
+    buttons: [{ label: "キャンセル" }, { label: "承認する", cls: "primary", onClick: () => { approveBroadcast(b, ME.name); aprLog({ kind: "broadcast", title: b.title, by: b.author, decision: "approved" }); state.view = b.status; renderAll(); toast("承認しました"); } }] }));
+  on("#ret", () => dialog({ title: "差し戻しますか？", html: `<p>作成者に、直してほしいところを伝えます。</p><textarea id="retNote" rows="3" style="width:100%;margin-top:8px;border:1px solid rgba(60,60,67,.2);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px" placeholder="例：持ち物をもう少しくわしく書いてください"></textarea>`,
+    buttons: [{ label: "キャンセル" }, { label: "差し戻す", cls: "danger", keep: true, onClick: close => { const note = $("#retNote").value.trim(); if (!note) { $("#retNote").focus(); return; } close(); returnBroadcast(b, note, ME.name); aprLog({ kind: "broadcast", title: b.title, by: b.author, decision: "returned", note }); state.view = "draft"; renderAll(); toast("差し戻しました"); } }] }));
+  on("#cancelReq", () => { b.status = "draft"; b.updatedAt = nowISO(); persistBroadcasts(); state.view = "draft"; renderAll(); toast("下書きに戻しました"); });
   on("#unschedule", () => { b.status = "draft"; b.updatedAt = nowISO(); delete b.scheduledAt; persistBroadcasts(); state.view = "draft"; renderAll(); toast("下書きに戻しました"); });
   on("#del", () => dialog({ title: "下書きを削除しますか？", html: `<p>「${esc(b.title || "（タイトルなし）")}」を削除します。元に戻せません。</p>`,
     buttons: [{ label: "キャンセル" }, { label: "削除", cls: "danger", onClick: () => { BROADCASTS = BROADCASTS.filter(x => x !== b); persistBroadcasts(); closeDetail(); renderAll(); toast("削除しました"); } }] }));
@@ -320,7 +331,7 @@ function renderPreview() {
     ${d.requireAck ? `<button class="ack" type="button" tabindex="-1">確認しました</button>` : ""}
   </div>`;
   $("#sendSum").innerHTML = `宛先：<b>${esc(targetLabel(d.target))}</b>（園児${n}名の保護者）`;
-  $("#sendBtn").textContent = d.when === "later" ? "予約する" : "配信する";
+  $("#sendBtn").textContent = needsApproval("broadcast") ? "承認を依頼" : d.when === "later" ? "予約する" : "配信する";
   $("#sendBtn").className = "btn primary";
 }
 
@@ -353,18 +364,24 @@ function saveComposer(status) {
       b = { id, author: BC_STAFF.name, remind: [], reads: {} };
       BROADCASTS.push(b);
     }
+    const asking = status !== "draft" && needsApproval("broadcast") && b.status !== "pending";
+    if (asking) status = "pending";
     Object.assign(b, { cat: d.cat, target: d.target, title: d.title.trim(), body: d.body.trim(), attachments: d.attachments, requireAck: d.requireAck, status });
     delete b.sentAt; delete b.scheduledAt; delete b.updatedAt;
     if (status === "sent") { b.sentAt = nowISO(); b.reads = {}; }
     if (status === "scheduled") b.scheduledAt = d.scheduledAt.slice(0, 16);
     if (status === "draft") b.updatedAt = nowISO();
+    if (status === "pending") { b.requestedAt = nowISO(); b.author = b.author || BC_STAFF.name; delete b.returnNote; if (d.when === "later") b.scheduledAt = d.scheduledAt.slice(0, 16); }
+    else if (status !== "draft") delete b.returnNote;
     persistBroadcasts();
     closeComposer(true);
     state.view = status; state.cat = "all";
     renderAll();
     openDetail(b.id);
-    toast({ sent: "配信しました", scheduled: `${dtFull(b.scheduledAt || "")}に配信を予約しました`, draft: "下書きを保存しました" }[status]);
+    toast({ sent: "配信しました", scheduled: `${dtFull(b.scheduledAt || "")}に配信を予約しました`, draft: "下書きを保存しました", pending: "承認を依頼しました" }[status]);
   };
+  if (status !== "draft" && needsApproval("broadcast")) return dialog({ title: "承認を依頼しますか？", html: `<p><b>${esc(d.title.trim())}</b></p><p>${esc(approverText())}が承認すると、保護者に${d.when === "later" ? "予約の日時に" : ""}配信されます。</p>`,
+    buttons: [{ label: "キャンセル" }, { label: "依頼する", cls: "primary", onClick: commit }] });
   if (status === "sent") confirmSend({ ...d, title: d.title.trim() }, commit); else commit();
 }
 

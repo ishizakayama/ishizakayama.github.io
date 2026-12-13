@@ -53,10 +53,12 @@ function punchClosed(iso) {
 }
 const isSat = iso => new Date(iso + "T00:00:00").getDay() === 6;
 
-/* 職員のその日の勤務（休みは null） */
+/* 職員のその日の勤務（休みは null）。勤務表（../shared/shiftplan.js）に入力がない日は、いつもの勤務から作る */
 function staffShift(sid, iso) {
   const s = TS[sid];
-  if (!s || punchClosed(iso)) return null;
+  if (!s) return null;
+  if (typeof spShiftOf === "function") { const p = spShiftOf(sid, iso); if (p !== undefined) return p; } // 勤務表に入力があれば、それを使う
+  if (punchClosed(iso)) return null;
   if (isSat(iso)) return pRand(sid + iso + "sat") < 0.35 ? { key: "sat", ...SHIFTS.sat } : null;
   if (pRand(sid + iso + "off") < 0.05) return null;
   if (s.shift) return { key: s.shift, ...SHIFTS[s.shift] };

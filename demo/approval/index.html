@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../icons/app/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/app/icon-180.png">
+<title>承認トレイ | にじいろノート</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  .kinds { margin-top: 12px; }
+  .list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .ap { background: #fff; border-radius: 16px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; }
+  .ap .l1 { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12.5px; color: var(--sub); }
+  .kpill { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+  .ap h3 { margin: 6px 0 2px; font-size: 16px; cursor: pointer; }
+  .ap h3:hover { text-decoration: underline; }
+  .ap .ex { font-size: 13px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 640px; }
+  .ap .ret { font-size: 13px; color: #B25E00; margin-top: 4px; }
+  .ap .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .info { background: #E3EEFF; color: #0B3D91; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; line-height: 1.6; margin-bottom: 12px; }
+
+  /* 内容を見る */
+  .sheet { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.35); display: flex; justify-content: center; align-items: center; padding: 24px; }
+  .sbox { background: var(--bg); border-radius: 18px; width: min(720px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; overflow: hidden; }
+  .shead { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #fff; border-bottom: 1px solid var(--line); }
+  .shead b { flex: 1; font-size: 16px; }
+  .sbody { overflow-y: auto; padding: 16px; }
+  .sfoot { display: flex; gap: 8px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .sfoot .spacer { flex: 1; }
+  .meta { font-size: 13px; color: var(--sub); line-height: 1.7; }
+  .doc-t { font-size: 20px; font-weight: 800; margin: 6px 0; line-height: 1.4; }
+  .body-text { white-space: pre-wrap; line-height: 1.75; font-size: 14.5px; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
+  .photos figure { margin: 0; } .photos img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; background: #E5E5EA; display: block; }
+  .photos figcaption { font-size: 12px; color: var(--sub); margin-top: 3px; }
+  .kv { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; font-size: 14px; line-height: 1.6; }
+  .kv dt { color: var(--sub); font-weight: 600; } .kv dd { margin: 0; white-space: pre-wrap; }
+  .qrow { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; } .qrow:first-child { border-top: 0; }
+  .qrow small { color: var(--sub); margin-left: 6px; }
+
+  /* 履歴 */
+  .log { background: #fff; border-radius: 16px; margin-top: 14px; overflow: hidden; }
+  .log-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); align-items: center; font-size: 14px; }
+  .log-row:first-child { border-top: 0; }
+  .log-row small { display: block; color: var(--sub); font-size: 12.5px; }
+  .log-row .when { color: var(--sub); font-size: 12.5px; }
+
+  /* ルール */
+  table.rules { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.rules th, table.rules td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: center; }
+  table.rules th:first-child, table.rules td:first-child { text-align: left; }
+  table.rules th { font-size: 12.5px; color: var(--sub); }
+  table.rules td small { display: block; color: var(--sub); font-size: 12px; font-weight: 400; }
+  .twrap { overflow-x: auto; }
+
+  @media (max-width: 640px) {
+    .ap { grid-template-columns: 1fr; } .ap .acts { justify-content: flex-start; }
+    .sheet { padding: 0; align-items: stretch; } .sbox { border-radius: 0; max-height: none; }
+    .kv { grid-template-columns: 1fr; gap: 2px; } .kv dd { margin-bottom: 8px; }
+    .log-row { grid-template-columns: 1fr auto; } .log-row .when { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="back" href="../home/"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>ホーム</a>
+  <div class="title"><img src="../icons/svg/approval-tray.svg" alt="">承認トレイ</div>
+  <span class="spacer"></span>
+</header>
+<main class="page">
+  <div id="who"></div>
+  <div class="seg" id="tabs"></div>
+  <div class="chips kinds" id="kinds"></div>
+  <div id="main"></div>
+  <div class="demo-bar"><span id="meBox"></span><button class="demo" id="reset">（試作用）承認のルールと履歴を元に戻す</button></div>
+  <p class="note" style="text-align:center">※ 表示している内容は架空のサンプルです。試作版のため、ログインの代わりに「ログイン中の職員」を切り替えて、依頼する側・承認する側を試せます。</p>
+</main>
+<div id="toast"></div>
+
+<script src="../shared/settings.js"></script>
+<script src="../shared/org.js?v=20261213"></script>
+<script src="../children/store.js?v=20261213"></script>
+<script src="../shared/me.js"></script>
+<script src="../shared/pageui.js"></script>
+<script src="../broadcast/store.js?v=3"></script>
+<script src="../documentation/store.js?v=2"></script>
+<script src="../parent/store.js?v=3"></script>
+<script src="../children/docs.js"></script>
+<script src="../records/forms.js"></script>
+<script src="../records/store.js?v=2"></script>
+<script src="app.js"></script>
+</body>
+</html>

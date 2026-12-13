@@ -45,7 +45,7 @@ function renderDay() {
           <div class="tags">${status}${w.real != null ? `<span class="tag">実働 ${durText(w.real)}</span>` : ""}${w.over ? `<span class="tag early">残業 ${durText(w.over)}</span>` : ""}${w.manual ? `<span class="tag man">手で修正</span>` : ""}</div>
           <div class="rx"><button class="btn small" data-edit>修正</button></div></div>`;
       }).join("") || `<div class="empty2">該当する職員はいません</div>`}</div>
-    <p class="cp-hint">勤務（早番・中番・遅番）はサンプルです。今後、シフトの設定とつなげます。休憩は、6時間をこえると45分、8時間をこえると60分として計算しています。</p>`;
+    <p class="cp-hint">勤務は「勤務表」に入力したものを表示します（入力していない日は、いつもの勤務のサンプルです）。休憩は、6時間をこえると45分、8時間をこえると60分として計算しています。</p>`;
 }
 function editTimes(id) {
   const s = TS[id], iso = ui.tab === "month" ? editDate : ui.date, st = punchState(id, iso);
