@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4E3"/><stop offset="1" stop-color="#FFE3EC"/></linearGradient></defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- ノート -->
+  <rect x="262" y="196" width="520" height="652" rx="64" fill="#fff"/>
+  <rect x="262" y="196" width="96" height="652" rx="48" fill="#EDE7FF"/>
+  <g fill="#C9BFF0"><circle cx="310" cy="300" r="20"/><circle cx="310" cy="430" r="20"/><circle cx="310" cy="560" r="20"/><circle cx="310" cy="690" r="20"/></g>
+  <!-- 虹 -->
+  <g fill="none" stroke-linecap="round" stroke-width="44">
+    <path d="M412 600a158 158 0 0 1 316 0" stroke="#FF6B6B"/>
+    <path d="M460 600a110 110 0 0 1 220 0" stroke="#FFB84B"/>
+    <path d="M508 600a62 62 0 0 1 124 0" stroke="#3DB38C"/>
+  </g>
+  <g fill="#fff" stroke="#DDE6F5" stroke-width="10"><ellipse cx="430" cy="622" rx="62" ry="40"/><ellipse cx="712" cy="622" rx="62" ry="40"/></g>
+  <g stroke="#E8E8EE" stroke-width="16" stroke-linecap="round"><path d="M420 712h300"/><path d="M420 772h220"/></g>
+</svg>

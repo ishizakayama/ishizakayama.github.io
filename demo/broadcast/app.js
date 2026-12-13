@@ -15,7 +15,8 @@ function dayText(iso) {
 }
 const dtText = dt => { const [d, t] = dt.split("T"); return `${dayText(d)} ${tm(t)}`; };
 function dtFull(dt) { const [d, t] = dt.split("T"); const x = new Date(d + "T00:00:00"); return `${x.getMonth() + 1}月${x.getDate()}日（${W[x.getDay()]}）${tm(t)}`; }
-const catPill = c => `<span class="pill" style="background:${CATS[c].soft};color:${CATS[c].text}">${CATS[c].label}</span>`;
+// お知らせの種類は使わない（ユーザー決定）。古いデータの cat は残っていても表示しない
+const catPill = () => "";
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 let toastTimer;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); }
@@ -49,9 +50,6 @@ function renderFilters() {
   $("#views").innerHTML = Object.entries(VIEWS).map(([id, l]) =>
     `<button class="${state.view === id ? "on" : ""}" data-v="${id}">${l}<small>${BROADCASTS.filter(b => b.status === id).length}</small></button>`).join("");
   $("#views").querySelectorAll("button").forEach(b => b.onclick = () => { state.view = b.dataset.v; renderAll(); });
-  $("#cats").innerHTML = [["all", "すべての種類"], ...Object.entries(CATS).map(([k, c]) => [k, c.label, c.color])].map(([id, l, col]) =>
-    `<button class="${state.cat === id ? "on" : ""}" data-c="${id}">${col ? `<i style="background:${col}"></i>` : ""}${l}</button>`).join("");
-  $("#cats").querySelectorAll("button").forEach(b => b.onclick = () => { state.cat = b.dataset.c; renderAll(); });
 }
 function readStat(b) {
   const total = recipientsOf(b).length, read = Object.keys(b.reads).filter(id => K[id]).length;
@@ -165,9 +163,9 @@ function renderDetail() {
 }
 function confirmSend(b, onOk) {
   const n = recipientsOf(b).length;
-  dialog({ title: b.cat === "urgent" ? "緊急のお知らせを配信しますか？" : "配信しますか？",
-    html: `<p><b>${esc(b.title)}</b></p><p>宛先：${esc(targetLabel(b.target))}<br>園児${n}名の保護者に、すぐに届きます。配信後は取り消せません。</p>${b.cat === "urgent" ? `<p style="color:#D70015">緊急のお知らせは、保護者のスマホに目立つ通知で届きます。</p>` : ""}`,
-    buttons: [{ label: "キャンセル" }, { label: "配信する", cls: b.cat === "urgent" ? "danger" : "primary", onClick: onOk }] });
+  dialog({ title: "配信しますか？",
+    html: `<p><b>${esc(b.title)}</b></p><p>宛先：${esc(targetLabel(b.target))}<br>園児${n}名の保護者に、すぐに届きます。配信後は取り消せません。</p>`,
+    buttons: [{ label: "キャンセル" }, { label: "配信する", cls: "primary", onClick: onOk }] });
 }
 
 /* ───────── 作成・編集 ───────── */
@@ -246,10 +244,6 @@ function renderForm() {
   const d = draft, mode = targetMode(d.target), counts = Object.fromEntries(CLASSES.map(c => [c.id, KIDS.filter(k => k.status === "enrolled" && k.cls === c.id).length]));
   const all = KIDS.filter(k => k.status === "enrolled").length;
   $("#form").innerHTML = `
-    <div class="fsec"><div class="lb">種類</div>
-      <div class="pick">${Object.entries(CATS).map(([id, c]) => `<button type="button" data-cat="${id}" class="${d.cat === id ? "on" : ""}"><i style="background:${c.color}"></i>${c.label}</button>`).join("")}</div>
-      ${d.cat === "urgent" ? `<div class="sub-hint" style="color:#D70015">緊急のお知らせは、保護者のスマホに目立つ通知で届き、アプリの一番上に表示されます。</div>` : ""}
-    </div>
     <div class="fsec"><div class="lb">宛先<span class="req">必須</span></div>
       <div class="seg mode">${[["all", "全園児"], ["cls", "クラスを選ぶ"], ["kids", "園児を個別に選ぶ"]].map(([m, l]) => `<button type="button" data-mode="${m}" class="${mode === m ? "on" : ""}">${l}</button>`).join("")}</div>
       ${mode === "all" ? `<div class="sub-hint">在園児 ${all}名すべての保護者に届きます。</div>` : ""}
@@ -279,7 +273,6 @@ function renderForm() {
       ${d.when === "later" ? `<input type="datetime-local" id="fAt" value="${esc(d.scheduledAt)}" step="300" class="${errors.at ? "err" : ""}">${errors.at ? `<div class="errmsg">${errors.at}</div>` : ""}` : ""}
     </div>`;
   const f = $("#form");
-  f.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { d.cat = b.dataset.cat; if (d.cat === "urgent") d.requireAck = true; renderForm(); });
   f.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
     const m = b.dataset.mode;
     if (m === "all") d.target = { all: true, classes: [] };
@@ -319,9 +312,8 @@ function renderForm() {
 }
 function renderPreview() {
   const d = draft, n = recipientsOf(d).length;
-  $("#phBody").innerHTML = `<div class="ph-card ${d.cat === "urgent" ? "urgent" : ""}">
+  $("#phBody").innerHTML = `<div class="ph-card">
     <div class="from"><span>${SCHOOL}</span><span>${d.when === "later" && d.scheduledAt ? dtText(d.scheduledAt.slice(0, 16)) : "今"}</span></div>
-    <div style="margin-top:8px">${catPill(d.cat)}</div>
     <h5>${d.title ? esc(d.title) : '<span class="ph-empty">タイトル</span>'}</h5>
     <div class="tx">${d.body ? esc(d.body) : '<span class="ph-empty">本文</span>'}</div>
     ${d.attachments.map(f => `<div class="file">📎 ${esc(f)}</div>`).join("")}
@@ -329,7 +321,7 @@ function renderPreview() {
   </div>`;
   $("#sendSum").innerHTML = `宛先：<b>${esc(targetLabel(d.target))}</b>（園児${n}名の保護者）`;
   $("#sendBtn").textContent = d.when === "later" ? "予約する" : "配信する";
-  $("#sendBtn").className = `btn ${d.cat === "urgent" && d.when === "now" ? "danger" : "primary"}`;
+  $("#sendBtn").className = "btn primary";
 }
 
 function validate(full) {
@@ -358,7 +350,7 @@ function saveComposer(status) {
     let b = editingId ? BROADCASTS.find(x => x.id === editingId) : null;
     if (!b) {
       const id = "B" + String(Math.max(0, ...BROADCASTS.map(x => parseInt(x.id.slice(1), 10))) + 1).padStart(4, "0");
-      b = { id, author: STAFF.name, remind: [], reads: {} };
+      b = { id, author: BC_STAFF.name, remind: [], reads: {} };
       BROADCASTS.push(b);
     }
     Object.assign(b, { cat: d.cat, target: d.target, title: d.title.trim(), body: d.body.trim(), attachments: d.attachments, requireAck: d.requireAck, status });

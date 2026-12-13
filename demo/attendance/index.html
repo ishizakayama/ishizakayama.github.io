@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../icons/app/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/app/icon-180.png">
+<title>登降園管理 | にじいろノート</title>
+<link rel="stylesheet" href="../shared/admin.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="back" href="../home/"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>ホーム</a>
+  <div class="title"><img src="../icons/svg/attendance-children.svg" alt=""><span>登降園管理</span></div>
+  <div class="spacer"></div>
+  <a class="btn primary kiosk-link" href="../kiosk/" target="_blank" rel="noopener">打刻の画面<span class="new-label">を開く</span></a>
+</header>
+<main class="page">
+  <div class="tabs" id="tabs"></div>
+  <div id="main"></div>
+  <div class="demo-bar"><button class="demo" id="resetPunch">（試作用）サンプルに戻す</button></div>
+  <p class="note">※ 表示している打刻は架空のサンプルです。試作版のため、打刻はこの端末の中だけに保存されます（打刻の画面を同じ端末で開くと、ここに反映されます）。</p>
+</main>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+<script src="../shared/settings.js"></script>
+<script src="../shared/org.js?v=20261213"></script>
+<script src="../children/store.js?v=20261213"></script>
+<script src="../messages/store.js?v=2"></script>
+<script src="../menu/store.js"></script>
+<script src="../shared/punch.js?v=20261213"></script>
+<script src="../shared/qr.js"></script>
+<script src="../shared/pageui.js"></script>
+<script src="../shared/cards.js"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>

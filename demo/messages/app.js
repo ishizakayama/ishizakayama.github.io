@@ -36,10 +36,10 @@ function summaryOf(m) {
   switch (m.type) {
     case "absence": {
       const days = Math.round((new Date(f.dateTo) - new Date(f.dateFrom)) / 864e5) + 1;
-      const sym = f.symptom ? `（${f.symptom}${f.temp ? ` ${f.temp}℃` : ""}）` : "";
+      const sym = symText(f);
       return `${relDay(f.dateFrom)}${days > 1 ? `から${days}日間` : ""}・${f.reason}${sym}`;
     }
-    case "late": return `${relDay(f.date)} ${tm(f.time)}ごろ登園・${f.reason}`;
+    case "late": return `${relDay(f.date)} ${tm(f.time)}ごろ登園${rsn(f.reason)}`;
     case "leaveEarly": return `${relDay(f.date)} ${tm(f.time)} ${f.who}がお迎え`;
     case "pickup": return `${relDay(f.date)} ${tm(f.time)} ${f.who}がお迎え`;
     case "health": return `${f.temp ? `体温 ${f.temp}℃・` : ""}${m.body}`;
@@ -62,11 +62,12 @@ function detailRows(m) {
     case "absence": return [
       r("欠席する日", `<span class="big">${f.dateFrom === f.dateTo ? relDayFull(f.dateFrom) : `${relDayFull(f.dateFrom)} 〜 ${relDayFull(f.dateTo)}`}</span>`),
       r("理由", esc(f.reason)),
+      f.illness ? r("病名", esc(f.illness)) : "",
       f.symptom ? r("症状", esc(f.symptom)) : "",
       f.temp ? r("体温", `${esc(f.temp)}℃`) : "",
     ].join("");
-    case "late": return [r("対象日", relDayFull(f.date)), r("登園予定時刻", `<span class="big">${tm(f.time)}ごろ</span>`), r("理由", esc(f.reason))].join("");
-    case "leaveEarly": return [r("対象日", relDayFull(f.date)), r("お迎え時刻", `<span class="big">${tm(f.time)}</span>`), r("お迎えに来る人", esc(f.who)), r("理由", esc(f.reason))].join("");
+    case "late": return [r("対象日", relDayFull(f.date)), r("登園予定時刻", `<span class="big">${tm(f.time)}ごろ</span>`), f.reason ? r("理由", esc(f.reason)) : ""].join("");
+    case "leaveEarly": return [r("対象日", relDayFull(f.date)), r("お迎え時刻", `<span class="big">${tm(f.time)}</span>`), r("お迎えに来る人", esc(f.who)), f.reason ? r("理由", esc(f.reason)) : ""].join("");
     case "pickup": return [r("対象日", relDayFull(f.date)), r("お迎え時刻", `<span class="big">${tm(f.time)}</span>`), r("お迎えに来る人", `<span class="big">${esc(f.who)}</span>`)].join("");
     case "health": return [r("対象日", relDayFull(f.date)), f.temp ? r("今朝の体温", `${esc(f.temp)}℃`) : ""].join("");
     default: return r("対象日", relDayFull(f.date));
@@ -82,10 +83,10 @@ function mainOf(m) {
   switch (m.type) {
     case "absence": {
       const days = Math.round((new Date(f.dateTo) - new Date(f.dateFrom)) / 864e5) + 1;
-      const sym = f.symptom ? `（${f.symptom}${f.temp ? ` ${f.temp}℃` : ""}）` : "";
+      const sym = symText(f);
       return `${relDay(f.dateFrom)}${days > 1 ? `から${days}日間` : ""}・${f.reason}${sym}`;
     }
-    case "late": return `${relDay(f.date)} ${tm(f.time)}ごろ登園・${f.reason}`;
+    case "late": return `${relDay(f.date)} ${tm(f.time)}ごろ登園${rsn(f.reason)}`;
     case "leaveEarly": return `${relDay(f.date)} ${tm(f.time)}に早退・${f.who}がお迎え`;
     case "pickup": return `${relDay(f.date)} ${tm(f.time)}・${f.who}がお迎え`;
     case "health": return f.temp ? `${relDay(f.date)}・今朝の体温 ${f.temp}℃` : `${relDay(f.date)}の体調`;
@@ -138,7 +139,7 @@ function rowHTML(m) {
   const act = m.confirmed
     ? `<div class="approved">✓ 承認済<small>${esc(m.confirmed.by)}・${sentText(m.confirmed.at)}</small>${keep.has(m.id) ? `<button class="undo" data-undo="${m.id}">元に戻す</button>` : ""}</div>`
     : `<button class="approve" data-approve="${m.id}">承認</button>`;
-  return `<div class="msg ${m.confirmed ? "done" : ""}" data-id="${m.id}" role="button" tabindex="0" aria-label="${esc(k ? k.name : "")}の${T.label}の連絡を開く">
+  return `<div class="msg ${m.confirmed ? "done" : ""}" data-id="${m.id}" role="button" tabindex="0" aria-label="${esc(k ? k.name : "")}の${T.label === "連絡" ? "" : T.label + "の"}連絡を開く">
     ${m.read ? "" : `<span class="dot" aria-label="未読"></span>`}
     ${avatar(k)}
     <div class="who"><div class="nm">${esc(k ? k.name : "（不明な園児）")}</div><div class="cls">${k ? C[k.cls].name : ""}</div></div>
@@ -265,7 +266,7 @@ function renderDetail() {
   $("#detail").innerHTML = `
     <div class="head">
       ${typePill(m.type, true)}
-      <h1>${T.label}の連絡</h1>
+      <h1>${T.label === "連絡" ? "保護者からの連絡" : T.label + "の連絡"}</h1>
       <span class="state">${m.confirmed
         ? `<span class="pill green" style="font-size:12.5px;padding:4px 10px">✓ 承認済</span>`
         : `<span class="pill red" style="font-size:12.5px;padding:4px 10px">未承認</span>`}</span>

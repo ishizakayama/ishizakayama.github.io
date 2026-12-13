@@ -1,6 +1,6 @@
 "use strict";
 /* ───────── デイリーボード：データ管理 ─────────
-   ../shared/settings.js → ../children/store.js → ../messages/store.js → ../menu/store.js の後に読み込む。
+   ../shared/settings.js → ../children/store.js → ../messages/store.js → ../menu/store.js → ../shared/punch.js の後に読み込む。
    日ごとのデータ：
    { weather: { w, temp, hum },
      att:   { 園児ID: { st: "present"|"absent"|"late"|"early"|"none", in, out, note } },
@@ -83,10 +83,10 @@ function seedDay(iso) {
   if (past) day.weather = { w: r < 0.55 ? "晴れ" : r < 0.85 ? "くもり" : "雨", temp: String(Math.round(6 + dRand(iso + "t") * 8)), hum: String(Math.round(40 + dRand(iso + "h") * 30)) };
   const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
   for (const k of enrolledKids()) {
-    const s = dRand(k.id + iso), inMin = 450 + Math.floor(dRand(k.id + iso + "i") * 100), outMin = 900 + Math.floor(dRand(k.id + iso + "o") * 210);
+    const s = dRand(k.id + iso);
     if (s < 0.05) { day.att[k.id] = { st: "absent", in: "", out: "", note: ["体調不良", "家庭の都合", "通院"][Math.floor(dRand(k.id + iso + "r") * 3)] }; continue; }
-    if (past) day.att[k.id] = { st: "present", in: hm(inMin), out: hm(outMin), note: "" };
-    else if (inMin <= Math.max(nowMin, 520)) day.att[k.id] = { st: "present", in: hm(inMin), out: "", note: "" };
+    // 登園・降園の時刻は、打刻（../shared/punch.js）から表示する
+    const came = !!punchState(k.id, iso).in;
     // 家庭での様子（朝、保護者から届く）
     if (dRand(k.id + iso + "s") < 0.85) {
       const tp = 36.2 + Math.floor(dRand(k.id + iso + "tp") * 9) / 10 + (dRand(k.id + iso + "f") < 0.06 ? 0.7 : 0);
@@ -94,7 +94,7 @@ function seedDay(iso) {
         sentAt: `${iso}T${hm(380 + Math.floor(dRand(k.id + iso + "st") * 70))}`, by: "parent", checked: past };
     }
     // 食事状況（過去はすべて、今日は時間が過ぎた食事）
-    if (day.att[k.id]) {
+    if (came) {
       const m = {};
       for (const ml of enabledMeals()) {
         if (!past && nowMin < (ML_TIME[ml.key] || 750) + 30) continue;
@@ -104,12 +104,12 @@ function seedDay(iso) {
       if (Object.keys(m).length) day.meal[k.id] = m;
     }
     // 健康チェック（登園した子。今日は7割ほど済み）
-    if (day.att[k.id] && (past || dRand(k.id + iso + "hd") < 0.7)) {
+    if (came && (past || dRand(k.id + iso + "hd") < 0.7)) {
       const base = parseFloat(day.home[k.id]?.temp) || 36.4 + Math.floor(dRand(k.id + iso + "b") * 5) / 10;
       const t1 = Math.min(base, 37.2) + (Math.floor(dRand(k.id + iso + "t1") * 3) - 1) / 10;
       const sr = dRand(k.id + iso + "sy"), mr = dRand(k.id + iso + "md");
       day.health[k.id] = {
-        t1: t1.toFixed(1), t1at: day.att[k.id].in, t2: past ? (36.4 + Math.floor(dRand(k.id + iso + "t2") * 5) / 10).toFixed(1) : "", t2at: past ? "15:00" : "",
+        t1: t1.toFixed(1), t1at: punchState(k.id, iso).in, t2: past ? (36.4 + Math.floor(dRand(k.id + iso + "t2") * 5) / 10).toFixed(1) : "", t2at: past ? "15:00" : "",
         mood: mr < 0.85 ? "良い" : mr < 0.98 ? "ふつう" : "悪い",
         sym: sr < 0.1 ? ["鼻水"] : sr < 0.14 ? ["せき"] : sr < 0.16 ? ["鼻水", "せき"] : [],
         ben: k.nintei === "3号認定" && past ? "ふつう" : "", memo: "", done: true, by: DAILY_STAFF.name };
@@ -130,9 +130,11 @@ function attOf(kidId, iso) {
   const a = getDay(iso).att[kidId];
   const msgs = msgFor(kidId, iso);
   const ab = msgs.find(m => m.type === "absence"), lt = msgs.find(m => m.type === "late"), le = msgs.find(m => m.type === "leaveEarly");
-  const hint = ab ? `欠席連絡：${ab.f.reason}${ab.f.symptom ? `（${ab.f.symptom}）` : ""}` : lt ? `遅刻連絡：${lt.f.time.replace(/^0/, "")}ごろ・${lt.f.reason}` : le ? `早退連絡：${le.f.time.replace(/^0/, "")}・${le.f.reason}` : "";
+  const hint = ab ? `欠席連絡：${ab.f.reason}${symText(ab.f, false)}` : lt ? `遅刻連絡：${lt.f.time.replace(/^0/, "")}ごろ${rsn(lt.f.reason)}` : le ? `早退連絡：${le.f.time.replace(/^0/, "")}${rsn(le.f.reason)}` : "";
   if (a && a.st) return { ...a, hint };
   if (ab) return { st: "absent", in: "", out: "", note: ab.f.reason, hint, auto: true };
+  const ps = typeof punchState === "function" ? punchState(kidId, iso) : null;
+  if (ps?.in) return { st: lt ? "late" : le && ps.out ? "early" : "present", in: ps.in, out: ps.out, note: "", hint, punched: true };
   return { st: "none", in: "", out: "", note: "", hint };
 }
 function attSummary(iso, cls) {

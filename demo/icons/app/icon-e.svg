@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#FFF8EC"/>
+  <!-- クレヨンを扇形に並べて虹に -->
+  <g transform="translate(512 820)">
+    <g transform="rotate(-72)"><rect x="-44" y="-560" width="88" height="420" rx="16" fill="#FF6B6B"/><path d="M-44 -560 L0 -650 L44 -560Z" fill="#E85A5A"/><rect x="-44" y="-430" width="88" height="40" fill="#fff" opacity=".55"/></g>
+    <g transform="rotate(-43)"><rect x="-44" y="-560" width="88" height="420" rx="16" fill="#FFA94D"/><path d="M-44 -560 L0 -650 L44 -560Z" fill="#F0953A"/><rect x="-44" y="-430" width="88" height="40" fill="#fff" opacity=".55"/></g>
+    <g transform="rotate(-14)"><rect x="-44" y="-560" width="88" height="420" rx="16" fill="#FFD43B"/><path d="M-44 -560 L0 -650 L44 -560Z" fill="#F2C22A"/><rect x="-44" y="-430" width="88" height="40" fill="#fff" opacity=".55"/></g>
+    <g transform="rotate(14)"><rect x="-44" y="-560" width="88" height="420" rx="16" fill="#51CF66"/><path d="M-44 -560 L0 -650 L44 -560Z" fill="#3FBB54"/><rect x="-44" y="-430" width="88" height="40" fill="#fff" opacity=".55"/></g>
+    <g transform="rotate(43)"><rect x="-44" y="-560" width="88" height="420" rx="16" fill="#5B9BE8"/><path d="M-44 -560 L0 -650 L44 -560Z" fill="#4A88D6"/><rect x="-44" y="-430" width="88" height="40" fill="#fff" opacity=".55"/></g>
+    <g transform="rotate(72)"><rect x="-44" y="-560" width="88" height="420" rx="16" fill="#A77BE0"/><path d="M-44 -560 L0 -650 L44 -560Z" fill="#9468D0"/><rect x="-44" y="-430" width="88" height="40" fill="#fff" opacity=".55"/></g>
+  </g>
+  <circle cx="512" cy="820" r="120" fill="#FFF8EC"/>
+</svg>

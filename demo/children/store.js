@@ -3,18 +3,18 @@
    いまはブラウザの localStorage に保存する試作版。
    将来サーバー（データベース）に置き換えるときは、load / persist / upsertRecord を差し替える。 */
 
-const SCHOOL = "みどりの森こども園";
-const FY = 2026; // 現在の年度
-const CLASSES = [
-  { id: "hiyoko",   name: "ひよこ組",     age: 0, color: "#F2B84B", teacher: "森 さとみ" },
-  { id: "risu",     name: "りす組",       age: 1, color: "#E88D4F", teacher: "林 ゆかり" },
-  { id: "usagi",    name: "うさぎ組",     age: 2, color: "#E77FA8", teacher: "石井 なつみ" },
-  { id: "tulip",    name: "ちゅーりっぷ組", age: 3, color: "#A77BE0", teacher: "岡田 まい" },
-  { id: "sakura",   name: "さくら組",     age: 4, color: "#5B9BE8", teacher: "青木 りょう" },
-  { id: "himawari", name: "ひまわり組",   age: 5, color: "#3DB38C", teacher: "山田 花子" },
-];
+// 園の名前・クラス・担任は、設定（../shared/org.js）から
+const SCHOOL = ORG.school.name;
+const FY = fyNow(); // 現在の年度
+const CLASSES = ORG.classes.slice().sort((a, b) => a.age - b.age || ORG.classes.indexOf(a) - ORG.classes.indexOf(b))
+  .map(c => ({ ...c, teacher: teacherText(c.id) || "未設定" }));
 const C = Object.fromEntries(CLASSES.map(c => [c.id, c]));
-const classByAge = a => CLASSES[Math.max(0, Math.min(5, a))];
+// その年齢の最初のクラス（ない年齢は、いちばん近い年齢のクラス）
+const classByAge = a => {
+  a = Math.max(0, Math.min(5, a));
+  for (let d = 0; d < 6; d++) { const c = CLASSES.find(x => x.age === a - d) || CLASSES.find(x => x.age === a + d); if (c) return c; }
+  return CLASSES[0];
+};
 
 // 一覧の切り替え（退園児は「卒園児」の中に年度別で表示）
 const LIST_TABS = {

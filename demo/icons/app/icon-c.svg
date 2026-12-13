@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+  <!-- ひらいたノートのページが虹色に -->
+  <g stroke-linejoin="round">
+    <path d="M512 330 C 420 260 290 250 170 290 V 770 C 290 730 420 740 512 810 Z" fill="#FF6B6B"/>
+    <path d="M512 330 C 430 280 320 276 220 306 V 750 C 320 724 430 734 512 790 Z" fill="#FFA94D"/>
+    <path d="M512 330 C 440 300 350 300 270 322 V 732 C 350 716 440 726 512 770 Z" fill="#FFD43B"/>
+    <path d="M512 330 C 604 260 734 250 854 290 V 770 C 734 730 604 740 512 810 Z" fill="#5B9BE8"/>
+    <path d="M512 330 C 594 280 704 276 804 306 V 750 C 704 724 594 734 512 790 Z" fill="#A77BE0"/>
+    <path d="M512 330 C 584 300 674 300 754 322 V 732 C 674 716 584 726 512 770 Z" fill="#51CF66"/>
+    <path d="M512 330 C 450 306 380 306 320 322 V 712 C 380 704 450 712 512 750 Z" fill="#fff"/>
+    <path d="M512 330 C 574 306 644 306 704 322 V 712 C 644 704 574 712 512 750 Z" fill="#fff"/>
+  </g>
+  <path d="M512 330 V 750" stroke="#E6E6EC" stroke-width="10"/>
+  <g stroke="#ECECF1" stroke-width="14" stroke-linecap="round"><path d="M370 420h90M370 480h90M370 540h70M564 420h90M564 480h90M564 540h70"/></g>
+</svg>

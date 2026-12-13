@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#fff"/>
+  <defs>
+    <clipPath id="ni"><text x="512" y="745" text-anchor="middle" font-family="Hiragino Maru Gothic ProN, Hiragino Sans, sans-serif" font-weight="900" font-size="640">に</text></clipPath>
+  </defs>
+  <g clip-path="url(#ni)">
+    <rect x="0" y="200" width="1024" height="110" fill="#FF6B6B"/>
+    <rect x="0" y="310" width="1024" height="110" fill="#FFA94D"/>
+    <rect x="0" y="420" width="1024" height="110" fill="#FFD43B"/>
+    <rect x="0" y="530" width="1024" height="110" fill="#51CF66"/>
+    <rect x="0" y="640" width="1024" height="110" fill="#5B9BE8"/>
+    <rect x="0" y="750" width="1024" height="110" fill="#A77BE0"/>
+  </g>
+</svg>

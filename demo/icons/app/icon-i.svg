@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#F3FBF4"/>
+  <!-- 緑の丘にかかる虹 -->
+  <g fill="none" stroke-linecap="round" stroke-width="56">
+    <path d="M150 640a362 362 0 0 1 724 0" stroke="#FF6B6B"/>
+    <path d="M222 640a290 290 0 0 1 580 0" stroke="#FFA94D"/>
+    <path d="M294 640a218 218 0 0 1 436 0" stroke="#FFD43B"/>
+    <path d="M366 640a146 146 0 0 1 292 0" stroke="#5B9BE8"/>
+  </g>
+  <path d="M120 760 Q 512 680 904 760 V 1024 H 120Z" fill="#7DD38C"/>
+  <rect x="0" y="760" width="1024" height="264" fill="#7DD38C"/>
+</svg>

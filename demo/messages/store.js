@@ -12,7 +12,7 @@ const MSG_TYPES = {
   leaveEarly: { label: "早退",       color: "#AF52DE", soft: "#F3E5FB", text: "#8E35B8" },
   pickup:     { label: "お迎え変更", color: "#0A84FF", soft: "#E3EEFF", text: "#0060DF" },
   health:     { label: "体調の連絡", color: "#34C759", soft: "#DFF6E5", text: "#1E8E3E" },
-  other:      { label: "その他",     color: "#8E8E93", soft: "rgba(118,118,128,.14)", text: "#6E6E73" },
+  other:      { label: "連絡",       color: "#8E8E93", soft: "rgba(118,118,128,.14)", text: "#6E6E73" },
 };
 
 // 返信の定型文（一覧では承認のみ。個別に連絡が必要なときは詳細を開いて返信する）
@@ -95,6 +95,11 @@ function loadMessages() {
 let MESSAGES = loadMessages();
 function persistMessages() { try { localStorage.setItem(MSG_KEY, JSON.stringify(MESSAGES)); } catch (e) {} }
 function resetMessages() { try { localStorage.removeItem(MSG_KEY); } catch (e) {} MESSAGES = seedMessages(); }
+
+/* 欠席の症状（病名・症状・体温）と、理由の「・〜」（理由がないときは付けない） */
+const symParts = f => [f.illness, f.symptom].filter(Boolean).join("・");
+const symText = (f, withTemp = true) => { const s = symParts(f), t = withTemp && f.temp ? `${f.temp}℃` : ""; return s || t ? `（${[s, t].filter(Boolean).join(" ")}）` : ""; };
+const rsn = r => (r ? `・${r}` : "");
 
 /* 連絡が関係する日（欠席は期間） */
 const msgDates = m => m.type === "absence" ? [m.f.dateFrom, m.f.dateTo] : [m.f.date, m.f.date];

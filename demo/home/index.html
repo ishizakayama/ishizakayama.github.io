@@ -7,7 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F4EEF6">
-<title>職員ホーム | こども園アプリ</title>
+<link rel="icon" href="../icons/app/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/app/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="にじいろノート">
+<title>職員ホーム | にじいろノート</title>
 <style>
   :root {
     --text: #1C1C1E;
@@ -46,7 +49,7 @@
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
   .brand .logo {
     width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-    background: linear-gradient(#FFB86B, #FF7A45); color: #fff; font-size: 18px;
+    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12);
   }
   .spacer { flex: 1; }
   .search {
@@ -177,7 +180,7 @@
 <div class="wrap">
 
   <header class="topbar">
-    <div class="brand"><div class="logo">🌱</div><span>こども園アプリ</span></div>
+    <div class="brand"><img class="logo" src="../icons/app/icon.svg" alt=""><span>にじいろノート</span></div>
     <div class="spacer"></div>
     <label class="search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -240,32 +243,35 @@
     <a class="app" href="../daily/"><div class="ic"><img src="../icons/svg/daily-board.svg" alt=""></div><span>デイリー<wbr>ボード</span></a>
     <a class="app" href="../messages/"><div class="ic"><img src="../icons/svg/parent-messages.svg" alt=""><span class="badge" id="msgBadge">4</span></div><span>保護者からの<wbr>連絡</span></a>
     <a class="app" href="../broadcast/"><div class="ic"><img src="../icons/svg/broadcast.svg" alt=""></div><span>お知らせ<wbr>一斉配信</span></a>
-    <a class="app" href="#attendance"><div class="ic"><img src="../icons/svg/attendance-children.svg" alt=""><span class="badge">8</span></div><span>登校園管理</span></a>
-    <a class="app" href="#timecard"><div class="ic"><img src="../icons/svg/staff-timecard.svg" alt=""></div><span>出退勤管理</span></a>
-    <a class="app" href="#survey"><div class="ic"><img src="../icons/svg/survey.svg" alt=""></div><span>アンケート</span></a>
+    <a class="app" href="../attendance/"><div class="ic"><img src="../icons/svg/attendance-children.svg" alt=""><span class="badge" id="attBadge" hidden></span></div><span>登降園管理</span></a>
+    <a class="app" href="../timecard/"><div class="ic"><img src="../icons/svg/staff-timecard.svg" alt=""></div><span>出退勤管理</span></a>
+    <a class="app" href="../survey/"><div class="ic"><img src="../icons/svg/survey.svg" alt=""></div><span>アンケート</span></a>
     <a class="app" href="#library"><div class="ic"><img src="../icons/svg/library.svg" alt=""></div><span>資料室</span></a>
     <a class="app" href="../records/"><div class="ic"><img src="../icons/svg/records-plans.svg" alt=""><span class="badge" id="recBadge" hidden></span></div><span>記録と計画</span></a>
-    <a class="app" href="#documentation"><div class="ic"><img src="../icons/svg/documentation.svg" alt=""></div><span>ドキュメン<wbr>テーション</span></a>
+    <a class="app" href="../documentation/"><div class="ic"><img src="../icons/svg/documentation.svg" alt=""></div><span>ドキュメン<wbr>テーション</span></a>
     <a class="app" href="../children/"><div class="ic"><img src="../icons/svg/child-register.svg" alt=""></div><span>園児台帳</span></a>
     <a class="app" href="#approval"><div class="ic"><img src="../icons/svg/approval-tray.svg" alt=""><span class="badge">3</span></div><span>承認トレイ</span></a>
     <a class="app" href="../menu/"><div class="ic"><img src="../icons/svg/menu.svg" alt=""></div><span>行事・献立</span></a>
     <a class="app" href="../settings/"><div class="ic"><img src="../icons/svg/settings.svg" alt=""></div><span>設定</span></a>
   </nav>
 
-  <p class="note">※ 表示している人数・連絡・献立はレイアウト確認用のサンプルです</p>
+  <p class="note">※ 表示している人数・連絡・献立はレイアウト確認用のサンプルです　<a href="../parent/" style="color:#0A84FF;font-weight:600;text-decoration:none">保護者アプリ（試作版）を開く ›</a></p>
 </div>
 
 <script src="../shared/settings.js"></script>
-<script src="../children/store.js"></script>
-<script src="../messages/store.js"></script>
+<script src="../shared/org.js?v=20261213"></script>
+<script src="../children/store.js?v=20261213"></script>
+<script src="../messages/store.js?v=2"></script>
 <script src="../menu/store.js"></script>
-<script src="../daily/store.js"></script>
+<script src="../shared/punch.js?v=20261213"></script>
+<script src="../daily/store.js?v=20261214"></script>
 <script>
   // 今日の登園状況：デイリーボードの出席簿から表示
   (function () {
     const c = attSummary(todayISO(), "all"), pct = n => (c.total ? (n / c.total) * 100 : 0);
     document.getElementById("attBig").innerHTML = `${c.came}<small> / ${c.total}名</small>`;
     document.getElementById("attBar").innerHTML = `<i style="width:${pct(c.came)}%;background:var(--green)"></i><i style="width:${pct(c.absent)}%;background:var(--orange)"></i><i style="width:${pct(c.none)}%;background:#C7C7CC"></i>`;
+    const ab = document.getElementById("attBadge"); if (c.none) { ab.textContent = c.none; ab.hidden = false; }
     document.getElementById("attLegend").innerHTML = `<span style="--c:var(--green)">登園 ${c.came}</span><span style="--c:var(--orange)">欠席 ${c.absent}</span><span style="--c:#C7C7CC">未登園 ${c.none}</span>`;
   })();
 </script>

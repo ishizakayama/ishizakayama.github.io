@@ -74,9 +74,9 @@ addEventListener("keydown", e => {
 function msgLine(m) {
   const f = m.f;
   switch (m.type) {
-    case "absence": return `${f.reason}${f.symptom ? `（${f.symptom}${f.temp ? ` ${f.temp}℃` : ""}）` : ""}${f.dateFrom !== f.dateTo ? `・${Number(f.dateFrom.slice(8))}日〜${Number(f.dateTo.slice(8))}日` : ""}`;
-    case "late": return `${tmText(f.time)}ごろ登園・${f.reason}`;
-    case "leaveEarly": return `${tmText(f.time)} お迎え・${f.reason}`;
+    case "absence": return `${f.reason}${symText(f)}${f.dateFrom !== f.dateTo ? `・${Number(f.dateFrom.slice(8))}日〜${Number(f.dateTo.slice(8))}日` : ""}`;
+    case "late": return `${tmText(f.time)}ごろ登園${rsn(f.reason)}`;
+    case "leaveEarly": return `${tmText(f.time)} お迎え${rsn(f.reason)}`;
     case "pickup": return `${tmText(f.time)} ${f.who}がお迎え`;
     default: return m.body;
   }
@@ -452,6 +452,13 @@ const enCtx = iso => {
     activities: diaries.map(([c, d]) => `${C[c].name}：${d.activity.replace(/\n/g, " ")}`).join("\n"),
     health: [...injuries, ...hcLines.map(x => `健康チェック：${x}`), ...care.map(x => `体温が高め（家庭）：${x}`)].join("\n") || "なし",
     drill: evs.filter(x => /訓練/.test(x)).join("、") || "",
+    ...(() => { // 打刻から：早朝・延長・預かり、職員の出勤
+      if (typeof punchState !== "function") return {};
+      const ex = enrolledKids().map(k => kidExtras(k.id, punchState(k.id, iso))).flat(), n = t => String(ex.filter(x => x === t).length);
+      const sin = TC_STAFF.filter(s => punchState(s.id, iso).in);
+      const off = new Date(iso + "T00:00:00").getDay() === 6 ? [] : TC_STAFF.filter(s => !staffShift(s.id, iso) && !punchState(s.id, iso).in).map(s => s.name);
+      return { early: n("早朝"), extended: n("延長"), azukari: n("預かり"), staffIn: String(sin.length), staffOff: off.length ? `${off.join("、")}（休み）` : "なし" };
+    })(),
     parents: recs.filter(d => d.kind === "complaint").map(d => `苦情受付：${(d.values.content || "").split("\n")[0]}（記録と計画に記録票あり）`).join("\n"),
   };
 };
@@ -466,11 +473,11 @@ const EN_DEF = {
     SEC("園児の出欠（クラス別）", [TB("att", "", ["クラス", "在籍", "出席", "欠席", "遅刻", "早退", "欠席児・理由"], 7, { ...AUTO("att"), widths: ["17%", "7.5%", "7.5%", "7.5%", "7.5%", "7.5%", ""] })]),
     SEC("認定区分別", [TB("nintei", "", ["認定区分", "在籍", "出席", "欠席"], 4, { ...AUTO("nintei"), widths: ["31%", "23%", "23%", "23%"] })]),
     SEC("教育・保育の利用", [
-      T("early", "早朝保育", { half: true, unit: "名" }), T("extended", "延長保育", { half: true, unit: "名" }),
-      T("azukari", "預かり保育（1号）", { half: true, unit: "名" }), T("hoursNote", "教育時間", { half: true, ph: "例：9:00〜14:00" }),
+      T("early", "早朝保育", { half: true, unit: "名", ...AUTO("early") }), T("extended", "延長保育", { half: true, unit: "名", ...AUTO("extended") }),
+      T("azukari", "預かり保育（1号）", { half: true, unit: "名", ...AUTO("azukari") }), T("hoursNote", "教育時間", { half: true, ph: "例：9:00〜14:00" }),
     ]),
     SEC("職員", [
-      T("staffIn", "出勤者数", { half: true, unit: "名" }), T("staffOff", "休暇・欠勤", { half: true, ph: "氏名・理由" }),
+      T("staffIn", "出勤者数", { half: true, unit: "名", ...AUTO("staffIn") }), T("staffOff", "休暇・欠勤", { half: true, ph: "氏名・理由", ...AUTO("staffOff") }),
       T("staffOut", "研修・出張", { ph: "氏名・内容" }),
       R("ratio", "職員配置", ["配置基準を満たしている", "不足あり（特記事項に記入）"], { pre: () => "配置基準を満たしている" }),
     ]),

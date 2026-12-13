@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+  <!-- 小さな手形を虹のアーチに -->
+  <defs>
+    <g id="hand"><ellipse cx="0" cy="18" rx="46" ry="52"/><ellipse cx="-50" cy="-30" rx="15" ry="30" transform="rotate(-25 -50 -30)"/><ellipse cx="-24" cy="-58" rx="14" ry="30"/><ellipse cx="6" cy="-64" rx="14" ry="31"/><ellipse cx="34" cy="-54" rx="13" ry="28" transform="rotate(12 34 -54)"/><ellipse cx="58" cy="0" rx="14" ry="26" transform="rotate(48 58 0)"/></g>
+  </defs>
+  <use href="#hand" transform="translate(196 690) rotate(-62) scale(1.15)" fill="#FF6B6B"/>
+  <use href="#hand" transform="translate(262 440) rotate(-38) scale(1.15)" fill="#FFA94D"/>
+  <use href="#hand" transform="translate(406 284) rotate(-13) scale(1.15)" fill="#FFD43B"/>
+  <use href="#hand" transform="translate(618 284) rotate(13) scale(1.15)" fill="#51CF66"/>
+  <use href="#hand" transform="translate(762 440) rotate(38) scale(1.15)" fill="#5B9BE8"/>
+  <use href="#hand" transform="translate(828 690) rotate(62) scale(1.15)" fill="#A77BE0"/>
+  <path d="M380 760 Q 512 700 644 760" fill="none" stroke="#FFB0C4" stroke-width="26" stroke-linecap="round"/>
+</svg>

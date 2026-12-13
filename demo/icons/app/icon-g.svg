@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E7CF6"/><stop offset="1" stop-color="#5B9BE8"/></linearGradient></defs>
+  <rect width="1024" height="1024" fill="url(#g)"/>
+  <!-- 吹き出し（園と家庭の連絡）の中に虹 -->
+  <path d="M230 250 h564 a90 90 0 0 1 90 90 v300 a90 90 0 0 1 -90 90 h-300 l-150 120 v-120 h-114 a90 90 0 0 1 -90 -90 v-300 a90 90 0 0 1 90 -90z" fill="#fff"/>
+  <g fill="none" stroke-linecap="round" stroke-width="52">
+    <path d="M326 620a186 186 0 0 1 372 0" stroke="#FF6B6B"/>
+    <path d="M388 620a124 124 0 0 1 248 0" stroke="#FFD43B"/>
+    <path d="M450 620a62 62 0 0 1 124 0" stroke="#51CF66"/>
+  </g>
+</svg>
