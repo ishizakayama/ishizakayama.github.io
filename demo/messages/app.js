@@ -95,7 +95,7 @@ function mainOf(m) {
 }
 
 /* ───────── 絞り込みと一覧 ───────── */
-const VIEWS = { unconfirmed: "未承認", today: "今日の連絡", all: "すべて" };
+const VIEWS = { all: "すべて", today: "今日の連絡", unconfirmed: "未承認" };
 const state = { view: "unconfirmed", type: "all", cls: "all", q: "", sel: null };
 let keep = new Set(); // 未承認の表示中に承認した行は、表示を切り替えるまで残す（取り消せるように）
 
